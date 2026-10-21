@@ -85,6 +85,9 @@ export default async function AdminProductsPage() {
                           {p.bestSeller && (
                             <span className="text-royal">★ Best seller</span>
                           )}
+                          {p.featured && (
+                            <span className="text-royal">◆ Featured</span>
+                          )}
                         </div>
                       </div>
                     </div>

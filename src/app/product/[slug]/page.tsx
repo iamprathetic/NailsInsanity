@@ -5,6 +5,14 @@ import { getProductBySlug } from "@/lib/products";
 import { getRelatedForProduct } from "@/lib/collections";
 import { ProductDetail } from "@/components/ProductDetail";
 import { ProductCard } from "@/components/ProductCard";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  breadcrumbJsonLd,
+  pageMetadata,
+  productJsonLd,
+  productMetaDescription,
+  socialImage,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +23,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  return { title: product ? product.name : "Product" };
+  if (!product || !product.active) return { title: "Product" };
+  return pageMetadata({
+    title: `${product.name} — Hand-Painted Press-On Nails`,
+    path: `/product/${product.slug}`,
+    description: productMetaDescription(product),
+    images: product.images.slice(0, 1).map(socialImage),
+  });
 }
 
 export default async function ProductPage({
@@ -32,6 +46,14 @@ export default async function ProductPage({
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
+      <JsonLd data={productJsonLd(product)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Shop", path: "/shop" },
+          { name: product.name, path: `/product/${product.slug}` },
+        ])}
+      />
       <nav className="mb-8 text-sm text-ink/50">
         <Link href="/shop" className="hover:text-royal">
           Shop

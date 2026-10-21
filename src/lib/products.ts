@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { parseJsonArray } from "@/lib/format";
 
@@ -72,23 +73,26 @@ export async function getBestSellers(limit?: number): Promise<ProductView[]> {
   return rows.map(toProductView);
 }
 
+// Products the owner ticked "Featured" — shown as a row near the top of the
+// homepage and on /featured. Pass no limit to get all of them.
 export async function getFeaturedProducts(
-  limit = 4
+  limit?: number
 ): Promise<ProductView[]> {
   const rows = await prisma.product.findMany({
     where: { active: true, featured: true },
     orderBy: { createdAt: "desc" },
-    take: limit,
+    ...(limit ? { take: limit } : {}),
   });
   return rows.map(toProductView);
 }
 
-export async function getProductBySlug(
-  slug: string
-): Promise<ProductView | null> {
-  const row = await prisma.product.findUnique({ where: { slug } });
-  return row ? toProductView(row) : null;
-}
+// Wrapped in React's cache() so the page and its metadata share one query.
+export const getProductBySlug = cache(
+  async (slug: string): Promise<ProductView | null> => {
+    const row = await prisma.product.findUnique({ where: { slug } });
+    return row ? toProductView(row) : null;
+  }
+);
 
 // Matches active products by name or description (case-insensitive).
 export async function searchProducts(

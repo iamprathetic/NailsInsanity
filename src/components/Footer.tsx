@@ -85,7 +85,7 @@ export function Footer() {
           <p>
             © {year} {site.name}. All rights reserved.
           </p>
-          <p>Free shipping across India.</p>
+          <p>Free pan-India shipping on every order.</p>
         </div>
       </div>
     </footer>

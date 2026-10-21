@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 import { getCollectionBySlug } from "@/lib/collections";
 import { BestSellers } from "@/components/BestSellers";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbJsonLd, pageMetadata, socialImage } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +15,21 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const c = await getCollectionBySlug(slug);
-  return { title: c ? c.name : "Collection" };
+  if (!c) return { title: "Collection" };
+  const prices = c.products.map((p) => p.price);
+  const from = prices.length ? Math.min(...prices) : null;
+  return pageMetadata({
+    title: `${c.name} Press-On Nails`,
+    path: `/collection/${c.slug}`,
+    description: `Shop ${c.products.length} hand-painted ${c.name} press-on nail set${
+      c.products.length === 1 ? "" : "s"
+    }${from !== null ? ` from ₹${from.toLocaleString("en-IN")}` : ""}. Reusable, 24 nails per set, free pan-India shipping.`,
+    images: c.products
+      .map((p) => p.images[0])
+      .filter(Boolean)
+      .slice(0, 1)
+      .map(socialImage),
+  });
 }
 
 export default async function CollectionPage({
@@ -27,11 +43,17 @@ export default async function CollectionPage({
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-16 pb-8">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: c.name, path: `/collection/${c.slug}` },
+        ])}
+      />
       <header className="text-center">
         <p className="eyebrow text-royal">Collection</p>
         <h1 className="mt-2 text-4xl text-navy md:text-5xl">{c.name}</h1>
         <p className="mx-auto mt-3 max-w-md text-sm text-ink/60">
-          Hand painted, reusable press-on sets. Free shipping across India.
+          Hand painted, reusable press-on sets. Free pan-India shipping.
         </p>
       </header>
 

@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ProductCard } from "@/components/ProductCard";
 import { getBestSellers } from "@/lib/products";
 
-export const metadata: Metadata = { title: "Best Sellers" };
+export const metadata: Metadata = pageMetadata({
+  title: "Best Sellers",
+  path: "/best-sellers",
+  description:
+    "Our most-loved hand-painted press-on nail sets. Reusable, 24 nails per set, free pan-India shipping.",
+});
 export const dynamic = "force-dynamic";
 
 export default async function BestSellersPage() {
@@ -14,7 +20,7 @@ export default async function BestSellersPage() {
         <p className="eyebrow text-royal">Best Sellers</p>
         <h1 className="mt-2 text-4xl text-navy md:text-5xl">Best Sellers</h1>
         <p className="mx-auto mt-3 max-w-md text-sm text-ink/60">
-          Our most-loved hand painted press-on sets. Free shipping across India.
+          Our most-loved hand painted press-on sets. Free pan-India shipping.
         </p>
       </header>
 

@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { LegalPage } from "@/components/LegalPage";
+import { shippingTimes } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Terms & Conditions" };
+export const metadata: Metadata = pageMetadata({
+  title: "Terms & Conditions",
+  path: "/terms",
+  description:
+    "Terms and conditions for shopping hand-painted press-on nails at Nails Insanity.",
+});
 
 export default function TermsPage() {
   return (
@@ -31,8 +38,14 @@ export default function TermsPage() {
       <h2>3. Shipping &amp; Delivery</h2>
       <ul className="list-disc space-y-1 pl-5">
         <li>Orders are processed only after full payment is received.</li>
-        <li>Delivery timelines vary depending on location and order volume.</li>
-        <li>Shipping charges are calculated at checkout.</li>
+        <li>Shipping is free on every order across India.</li>
+        <li>
+          Orders are dispatched within {shippingTimes.dispatch} of being placed.
+        </li>
+        <li>
+          After dispatch, delivery takes {shippingTimes.delivery} depending on
+          your location.
+        </li>
       </ul>
 
       <h2>4. Returns &amp; Refunds</h2>

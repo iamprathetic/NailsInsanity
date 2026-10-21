@@ -7,11 +7,7 @@ import {
   isRazorpayConfigured,
   getRazorpayClient,
 } from "@/lib/razorpay";
-import {
-  MYSTERY_EVERY,
-  MYSTERY_PRODUCT_ID,
-  MYSTERY_NAME,
-} from "@/lib/mystery";
+import { offerDiscountFor } from "@/lib/offer";
 import { shippingFeeFor } from "@/lib/site";
 import { evaluateCoupon } from "@/lib/coupon";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
@@ -57,7 +53,7 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-  const { customer, items, shippingMethod, couponCode } = parsed.data;
+  const { customer, items, couponCode } = parsed.data;
 
   // Recompute everything from the database — never trust prices from the client.
   const ids = [...new Set(items.map((i) => i.productId))];
@@ -103,23 +99,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid order total." }, { status: 400 });
   }
 
-  // Free mystery sets: one for every MYSTERY_EVERY paid sets. Computed here on
-  // the server so it can't be manipulated by the client. Free (price 0), so the
-  // total is unchanged. The owner picks the actual set(s) when fulfilling.
   const paidQty = lineItems.reduce((n, i) => n + i.qty, 0);
-  const mysteryCount = Math.floor(paidQty / MYSTERY_EVERY);
-  if (mysteryCount > 0) {
-    lineItems.push({
-      productId: MYSTERY_PRODUCT_ID,
-      name: MYSTERY_NAME,
-      size: "",
-      qty: mysteryCount,
-      price: 0,
-    });
-  }
 
-  // Shipping fee for the chosen method (server-side).
-  const method = shippingMethod === "express" ? "express" : "free";
+  // "10% off above ₹3000" offer — computed here on the server from the
+  // authoritative subtotal so it can't be manipulated by the client.
+  const offerDiscount = offerDiscountFor(subtotal);
+
+  // Shipping is free across India. (`shippingMethod` is still accepted in the
+  // request for compatibility, but only "free" exists now.)
+  const method = "free";
   const shippingFee = shippingFeeFor(method);
 
   // Re-validate the coupon against the authoritative subtotal + quantity, so a
@@ -134,7 +122,8 @@ export async function POST(req: Request) {
     }
   }
 
-  const grandTotal = Math.max(0, subtotal - discount) + shippingFee;
+  const grandTotal =
+    Math.max(0, subtotal - offerDiscount - discount) + shippingFee;
   const reference = makeReference();
 
   // Persist the order in a pending state.
@@ -152,7 +141,9 @@ export async function POST(req: Request) {
       shippingMethod: method,
       shippingFee,
       couponCode: appliedCoupon,
-      discount,
+      // Offer + coupon combined (there's no separate column for the offer;
+      // see splitOrderDiscount in lib/offer.ts for how it's shown).
+      discount: offerDiscount + discount,
       total: grandTotal,
       status: "pending",
     },

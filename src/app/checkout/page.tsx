@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/CartProvider";
 import { formatPrice } from "@/lib/format";
-import { shippingFeeFor, shippingMethods } from "@/lib/site";
+import { shippingEta, shippingFeeFor, shippingMethods } from "@/lib/site";
 import { Button, ButtonLink } from "@/components/Button";
 import { BestSellers } from "@/components/BestSellers";
+import { OFFER_PERCENT } from "@/lib/offer";
 
 type RazorpayResponse = {
   razorpay_order_id: string;
@@ -46,7 +47,7 @@ const emptyForm = {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, total, clear, mysteryCount, shippingMethod, coupon } =
+  const { items, total, clear, offerDiscount, shippingMethod, coupon } =
     useCart();
   const [form, setForm] = useState(emptyForm);
   const [loading, setLoading] = useState(false);
@@ -69,7 +70,8 @@ export default function CheckoutPage() {
   const shippingFee = shippingFeeFor(shippingMethod);
   const shippingInfo = shippingMethods.find((m) => m.id === shippingMethod);
   const discount = coupon?.discount ?? 0;
-  const grandTotal = Math.max(0, subtotal - discount) + shippingFee;
+  const grandTotal =
+    Math.max(0, subtotal - offerDiscount - discount) + shippingFee;
 
   if (items.length === 0) {
     return (
@@ -300,22 +302,18 @@ export default function CheckoutPage() {
                   </span>
                 </li>
               ))}
-              {mysteryCount > 0 && (
-                <li className="flex justify-between gap-3 text-sm">
-                  <span className="text-ink/70">
-                    🎁 Mystery Set × {mysteryCount}
-                  </span>
-                  <span className="text-green-700">FREE</span>
-                </li>
-              )}
             </ul>
 
             {/* Read-only shipping + coupon badges */}
             <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
               <span className="rounded-full bg-mist px-3 py-1 text-xs font-medium text-navy">
-                {shippingInfo?.label ?? "Free shipping"}
-                {shippingInfo?.eta ? ` · ${shippingInfo.eta}` : ""}
+                {shippingInfo?.label ?? "Free pan-India shipping"}
               </span>
+              {offerDiscount > 0 && (
+                <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+                  {OFFER_PERCENT}% offer applied
+                </span>
+              )}
               {coupon && (
                 <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
                   Coupon {coupon.code} applied
@@ -328,9 +326,17 @@ export default function CheckoutPage() {
                 <dt className="text-ink/60">Subtotal</dt>
                 <dd className="text-navy">{formatPrice(subtotal)}</dd>
               </div>
+              {offerDiscount > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-ink/60">Offer ({OFFER_PERCENT}% off)</dt>
+                  <dd className="text-green-700">
+                    −{formatPrice(offerDiscount)}
+                  </dd>
+                </div>
+              )}
               {discount > 0 && (
                 <div className="flex justify-between">
-                  <dt className="text-ink/60">Discount</dt>
+                  <dt className="text-ink/60">Coupon discount</dt>
                   <dd className="text-green-700">−{formatPrice(discount)}</dd>
                 </div>
               )}
@@ -341,6 +347,9 @@ export default function CheckoutPage() {
                 </dd>
               </div>
             </dl>
+            <p className="mt-3 text-xs text-ink/50">
+              {shippingInfo?.eta ?? shippingEta}
+            </p>
 
             <div className="mt-4 flex items-baseline justify-between rounded-xl bg-navy/5 px-4 py-4">
               <span className="font-display text-lg text-navy">Total</span>
@@ -353,7 +362,7 @@ export default function CheckoutPage() {
               href="/cart"
               className="mt-4 block text-center text-xs text-ink/50 hover:text-royal"
             >
-              Want to change shipping or your coupon? Edit cart →
+              Want to change your items or coupon? Edit cart →
             </Link>
           </div>
         </aside>

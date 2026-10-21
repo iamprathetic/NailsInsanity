@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { LegalPage } from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "About Us" };
+export const metadata: Metadata = pageMetadata({
+  title: "About Us",
+  path: "/about",
+  description:
+    "Nails Insanity makes hand-painted, reusable press-on nails — salon-style nails you can put on for a night out and wear again whenever you want.",
+});
 
 export default function AboutPage() {
   return (

@@ -10,7 +10,9 @@ orders through a built-in admin panel — no products are hard-coded.
 - **Payments:** Razorpay (India, INR). Runs in a safe **demo mode** until keys
   are added.
 - **Order alerts:** free Telegram notification to the owner on every order
-- **Shipping:** free across India (v1)
+- **Offer:** automatic 10% off on orders of ₹3000+ (`src/lib/offer.ts`)
+- **Shipping:** free across India; dispatched in 7–14 days, delivered 3–7 days after dispatch (`src/lib/site.ts`)
+- **Stock:** taken when an order is paid, put back automatically if the order is cancelled
 
 ---
 
@@ -143,6 +145,45 @@ is read-only, so for production switch image uploads to **Vercel Blob**:
 - **Logo:** drop the real logo at `public/logo.png` and update
   `src/components/Logo.tsx` (instructions are in that file).
 - **Contact details / socials:** edit `src/lib/site.ts`.
+
+---
+
+## Customer emails (Resend)
+
+Customers get an **order confirmation** email when payment succeeds, and a
+**"your order has shipped"** email when you set the order to *Shipped* in
+Admin → Orders. Emails are off until `RESEND_API_KEY` is set.
+
+1. Sign up at <https://resend.com> (free: 3,000 emails/month, 100/day).
+2. **Domains → Add domain** → `nailsinsanity.com`. Resend shows a few DNS
+   records (TXT/MX). Add them where the domain's DNS is managed, then click
+   **Verify** (can take a few minutes to a few hours).
+3. **API Keys → Create API key** (permission: *Sending access*).
+4. Add to `.env` locally **and** to Vercel → Settings → Environment Variables:
+   ```
+   RESEND_API_KEY="re_xxxxxxxx"
+   EMAIL_FROM="Nails Insanity <orders@nailsinsanity.com>"
+   EMAIL_REPLY_TO="Nailsinsanity@gmail.com"
+   ORDER_EMAIL_BCC=""            # optional: your address for a copy of each email
+   ```
+5. Test: `node --env-file=.env scripts/test-email.mjs you@example.com`
+6. Redeploy on Vercel so the new variables take effect.
+
+The email templates live in `src/lib/email.ts`.
+
+---
+
+## Search & social previews
+
+Built in: page titles/descriptions, link previews with product photos
+(WhatsApp/Instagram/Facebook/X), Google product data (price, stock, free
+shipping), `/sitemap.xml`, `/robots.txt`, app icons and a web manifest.
+
+After deploying, add the site to **Google Search Console**
+(<https://search.google.com/search-console>): choose *URL prefix* →
+`https://nailsinsanity.com` → *HTML tag* method, copy the `content="…"` value
+into the `GOOGLE_SITE_VERIFICATION` env var on Vercel, redeploy, click
+**Verify**, then submit `sitemap.xml` under *Sitemaps*.
 
 ---
 

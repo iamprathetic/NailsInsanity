@@ -1,25 +1,33 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { LegalPage } from "@/components/LegalPage";
+import { shippingTimes } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Shipping & Return" };
+export const metadata: Metadata = pageMetadata({
+  title: "Shipping & Return",
+  path: "/shipping-return",
+  description:
+    "Free pan-India shipping. Orders are dispatched within 7–14 days and delivered 3–7 days after dispatch. Read our shipping and return policy.",
+});
 
 export default function ShippingReturnPage() {
   return (
     <LegalPage title="Shipping & Return">
       <h2>Shipping Policy</h2>
       <p>
-        <strong>Processing Time:</strong> Your order will be ready to ship within
-        4-7days working days of placing your order.
+        <strong>Free Pan-India Shipping:</strong> Shipping is free on every
+        order, anywhere in India.
       </p>
       <p>
-        <strong>Delivery Time:</strong> Shipping times may vary based on
-        location, but we aim to get your order to you as quickly as possible once
-        it has been processed.
+        <strong>Dispatch Time:</strong> Your order will be dispatched within{" "}
+        {shippingTimes.dispatch} of placing your order.
+      </p>
+      <p>
+        <strong>Delivery Time:</strong> Once dispatched, your order will be
+        delivered within {shippingTimes.delivery}, depending on your location.
       </p>
       <p>
         <strong>Shipping Regions:</strong> We currently ship across India only.
-        Free shipping is available on every order, with an optional express
-        shipping upgrade at checkout.
       </p>
 
       <h2>Payment Policy</h2>

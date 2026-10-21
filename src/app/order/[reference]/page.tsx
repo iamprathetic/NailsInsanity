@@ -3,8 +3,15 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatPrice, parseJsonArray } from "@/lib/format";
 import { ButtonLink } from "@/components/Button";
+import { shippingLabelFor } from "@/lib/site";
+import { isEmailConfigured } from "@/lib/email";
+import { splitOrderDiscount } from "@/lib/offer";
 
-export const metadata: Metadata = { title: "Order confirmed" };
+// Order pages contain a customer's address — keep them out of search engines.
+export const metadata: Metadata = {
+  title: "Order confirmed",
+  robots: { index: false, follow: false },
+};
 export const dynamic = "force-dynamic";
 
 type LineItem = { name: string; size?: string; qty: number; price: number };
@@ -19,6 +26,7 @@ export default async function OrderPage({
   if (!order) notFound();
 
   const items = parseJsonArray<LineItem>(order.items);
+  const split = splitOrderDiscount(order);
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-14 text-center">
@@ -37,7 +45,15 @@ export default async function OrderPage({
       <h1 className="mt-6 text-4xl text-navy">Thank you!</h1>
       <p className="mt-3 text-ink/70">
         Your order <span className="font-semibold text-navy">{order.reference}</span>{" "}
-        has been placed. A confirmation will follow shortly.
+        has been placed.{" "}
+        {isEmailConfigured() ? (
+          <>
+            We&rsquo;ve emailed a confirmation to{" "}
+            <span className="font-medium text-navy">{order.email}</span>.
+          </>
+        ) : (
+          "A confirmation will follow shortly."
+        )}
       </p>
 
       <div className="mt-10 rounded-2xl border border-line bg-mist/50 p-6 text-left">
@@ -54,12 +70,20 @@ export default async function OrderPage({
           ))}
         </ul>
         <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
-          {order.discount > 0 && (
+          {split.offer > 0 && (
+            <div className="flex justify-between">
+              <dt className="text-ink/60">Offer discount</dt>
+              <dd className="text-green-700">
+                −{formatPrice(split.offer)}
+              </dd>
+            </div>
+          )}
+          {split.coupon > 0 && (
             <div className="flex justify-between">
               <dt className="text-ink/60">
-                Discount{order.couponCode ? ` (${order.couponCode})` : ""}
+                Coupon{order.couponCode ? ` (${order.couponCode})` : ""}
               </dt>
-              <dd className="text-green-700">−{formatPrice(order.discount)}</dd>
+              <dd className="text-green-700">−{formatPrice(split.coupon)}</dd>
             </div>
           )}
           <div className="flex justify-between">
@@ -78,10 +102,10 @@ export default async function OrderPage({
         </dl>
         <p className="mt-4 text-sm text-ink/60">
           Shipping to: {order.address}, {order.city}, {order.state} -{" "}
-          {order.pincode} ·{" "}
-          {order.shippingMethod === "express"
-            ? "Express (2–4 days)"
-            : "Free (7–14 days)"}
+          {order.pincode}
+        </p>
+        <p className="mt-1 text-sm text-ink/60">
+          {shippingLabelFor(order.shippingMethod)}
         </p>
       </div>
 

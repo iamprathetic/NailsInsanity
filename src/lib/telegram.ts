@@ -1,4 +1,5 @@
 import { formatPrice } from "./format";
+import { shippingLabelFor } from "./site";
 
 // Sends the owner an instant Telegram message when a new order is paid.
 // Free: create a bot via @BotFather, then set TELEGRAM_BOT_TOKEN and
@@ -20,6 +21,7 @@ export async function notifyOwnerOfOrder(order: {
   shippingMethod?: string;
   discount?: number;
   couponCode?: string | null;
+  offerDiscount?: number;
 }): Promise<void> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -34,10 +36,7 @@ export async function notifyOwnerOfOrder(order: {
     )
     .join("\n");
 
-  const shippingLabel =
-    order.shippingMethod === "express"
-      ? "🚀 Express (2–4 days)"
-      : "Free (7–14 days)";
+  const shippingLabel = shippingLabelFor(order.shippingMethod ?? "free");
 
   const text = [
     `🎉 *New Order — ${order.reference}*`,
@@ -45,6 +44,9 @@ export async function notifyOwnerOfOrder(order: {
     `*Items:*`,
     lines,
     ``,
+    ...(order.offerDiscount && order.offerDiscount > 0
+      ? [`*Offer discount:* −${formatPrice(order.offerDiscount)}`]
+      : []),
     ...(order.discount && order.discount > 0
       ? [`*Coupon:* ${order.couponCode} (−${formatPrice(order.discount)})`]
       : []),

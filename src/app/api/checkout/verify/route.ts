@@ -5,6 +5,8 @@ import {
   verifyPaymentSignature,
 } from "@/lib/razorpay";
 import { notifyOwnerOfOrder } from "@/lib/telegram";
+import { sendOrderConfirmation } from "@/lib/email";
+import { splitOrderDiscount } from "@/lib/offer";
 import { parseJsonArray } from "@/lib/format";
 import { MYSTERY_PRODUCT_ID } from "@/lib/mystery";
 
@@ -89,15 +91,19 @@ export async function POST(req: Request) {
     for (const item of items) {
       // The free mystery set is not a real product — skip stock updates for it.
       if (item.productId === MYSTERY_PRODUCT_ID) continue;
-      await tx.product.update({
+      // updateMany: don't fail the whole payment if a product was deleted.
+      await tx.product.updateMany({
         where: { id: item.productId },
         data: { stock: { decrement: item.qty } },
       });
     }
   });
 
-  // Notify the owner (non-blocking failure).
-  await notifyOwnerOfOrder({
+  // Notify the owner on Telegram and email the customer their confirmation,
+  // in parallel. Neither can fail the order — both swallow their own errors.
+  await Promise.allSettled([
+    sendOrderConfirmation(order),
+    notifyOwnerOfOrder({
     reference: order.reference,
     customerName: order.customerName,
     phone: order.phone,
@@ -114,9 +120,11 @@ export async function POST(req: Request) {
     })),
     total: order.total,
     shippingMethod: order.shippingMethod,
-    discount: order.discount,
+    discount: splitOrderDiscount(order).coupon,
     couponCode: order.couponCode,
-  });
+    offerDiscount: splitOrderDiscount(order).offer,
+    }),
+  ]);
 
   return NextResponse.json({ ok: true });
 }

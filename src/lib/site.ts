@@ -1,9 +1,32 @@
 // Central brand / site configuration. Edit these once and they update
 // everywhere (nav, footer, metadata, contact page, etc.).
 
+// Public address of the live site (no trailing slash). Used for canonical
+// links, the sitemap, social previews and links inside emails. Override with
+// NEXT_PUBLIC_SITE_URL (e.g. for a staging deployment).
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://nailsinsanity.com"
+).replace(/\/+$/, "");
+
 export const site = {
   name: "Nails Insanity",
   tagline: "Hand Painted Press On Nails",
+  url: siteUrl,
+  // Default description for Google and link previews (~150 characters).
+  description:
+    "Hand-painted, reusable press-on nails made for modern women. 24 nails in every set, multiple shapes, free pan-India shipping. Shop Nails Insanity.",
+  keywords: [
+    "press on nails",
+    "press-on nails India",
+    "hand painted nails",
+    "reusable nails",
+    "fake nails",
+    "nail art",
+    "French tip press on nails",
+    "cat eye nails",
+    "glitter nails",
+    "Nails Insanity",
+  ],
   // Shown in the footer and Contact page. Update with the owner's real details.
   contact: {
     email: "Nailsinsanity@gmail.com",
@@ -14,7 +37,7 @@ export const site = {
     whatsapp: "919013202408", // with country code, for wa.me links
     address: "BE-15-B Hari Nagar, New Delhi 110064",
   },
-  // Free shipping across India (v1 scope).
+  // Free shipping across India on every order.
   shipping: {
     freeIndia: true,
   },
@@ -39,20 +62,27 @@ export const footerPolicies = [
   { label: "Contact Us", href: "/contact" },
 ] as const;
 
-// Shipping methods offered at checkout. `fee` is in whole rupees.
-// Change the express `fee` here to update it everywhere.
+// Shipping: free across India on every order. Timings are shown on the
+// product page, cart, checkout, order confirmation and policy pages — edit
+// them here once.
+export const shippingTimes = {
+  dispatch: "7–14 days", // order placed → dispatched
+  delivery: "3–7 days", // dispatched → delivered
+} as const;
+
+// One-line summary, e.g. "Dispatched within 7–14 days · delivered 3–7 days
+// after dispatch".
+export const shippingEta = `Dispatched within ${shippingTimes.dispatch} · delivered ${shippingTimes.delivery} after dispatch`;
+
+// Shipping methods offered at checkout. `fee` is in whole rupees. Only free
+// pan-India shipping is offered; to bring back a paid option, add it here
+// (and allow its id in the create-order API).
 export const shippingMethods = [
   {
     id: "free",
-    label: "Free shipping",
-    eta: "Ships within 7–14 days",
+    label: "Free pan-India shipping",
+    eta: shippingEta,
     fee: 0,
-  },
-  {
-    id: "express",
-    label: "Express shipping",
-    eta: "Ships within 2–4 days",
-    fee: 300,
   },
 ] as const;
 
@@ -61,4 +91,11 @@ export type ShippingMethodId = (typeof shippingMethods)[number]["id"];
 // Server-safe lookup of a shipping fee (defaults to free / 0).
 export function shippingFeeFor(id: string): number {
   return shippingMethods.find((m) => m.id === id)?.fee ?? 0;
+}
+
+// Human label for an order's shipping method. Older orders may still be
+// "express" from when that option existed.
+export function shippingLabelFor(method: string): string {
+  if (method === "express") return "Express shipping (legacy order)";
+  return `Free pan-India shipping · ${shippingEta}`;
 }

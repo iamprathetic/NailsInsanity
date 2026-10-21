@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/format";
 import { toProductView, type ProductView } from "@/lib/products";
@@ -17,6 +18,8 @@ export async function getHomeSections(): Promise<{
 }> {
   const [collections, uncategorized] = await Promise.all([
     prisma.collection.findMany({
+      // Owner-set order from Admin → Collections (stored in createdAt —
+      // see /api/collections/order).
       orderBy: { createdAt: "asc" },
       include: {
         products: {
@@ -59,21 +62,24 @@ export async function getCollections(): Promise<CollectionOption[]> {
 }
 
 // One collection with its active products, for the collection page.
-export async function getCollectionBySlug(
-  slug: string
-): Promise<{ name: string; slug: string; products: ProductView[] } | null> {
-  const c = await prisma.collection.findUnique({
-    where: { slug },
-    include: {
-      products: {
-        where: { active: true },
-        orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+// Wrapped in React's cache() so the page and its metadata share one query.
+export const getCollectionBySlug = cache(
+  async (
+    slug: string
+  ): Promise<{ name: string; slug: string; products: ProductView[] } | null> => {
+    const c = await prisma.collection.findUnique({
+      where: { slug },
+      include: {
+        products: {
+          where: { active: true },
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+        },
       },
-    },
-  });
-  if (!c) return null;
-  return { name: c.name, slug: c.slug, products: c.products.map(toProductView) };
-}
+    });
+    if (!c) return null;
+    return { name: c.name, slug: c.slug, products: c.products.map(toProductView) };
+  }
+);
 
 // Other active products in the same collection as the given product (excluding
 // itself), for the "More from this collection" section on a product page.

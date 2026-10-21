@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Contact Us" };
+export const metadata: Metadata = pageMetadata({
+  title: "Contact Us",
+  path: "/contact",
+  description:
+    "Get in touch with Nails Insanity on WhatsApp, Instagram, email or phone for questions about orders, designs or sizing.",
+});
 
 export default function ContactPage() {
   return (

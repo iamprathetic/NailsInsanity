@@ -1,4 +1,4 @@
-// Functional test: shipping fee + coupon discount are computed correctly on the
+// Functional test: free shipping + coupon discount are computed correctly on the
 // server. Uses a throwaway coupon + product, then cleans up.
 // Run: TEST_BASE_URL=http://localhost:3001 node --env-file=.env scripts/test-checkout.mjs
 
@@ -34,15 +34,16 @@ try {
     data: { code: `${P}10`, type: "percent", value: 10, minSets: 2, active: true },
   });
 
-  // Case 1: 2 sets (subtotal 1000) + express (300) + 10% coupon (100) => 1200
+  // Case 1: 2 sets (subtotal 1000) + 10% coupon (100). A client asking for the
+  // retired "express" method still gets free shipping => 900
   const r1 = await order({
     customer, items: [{ productId: prod.id, size: "", qty: 2 }],
     shippingMethod: "express", couponCode: `${P}10`,
   });
   const o1 = await prisma.order.findUnique({ where: { reference: r1.reference } });
   console.log(
-    o1.total === 1200 && o1.discount === 100 && o1.shippingFee === 300 && o1.shippingMethod === "express" && o1.couponCode === `${P}10`
-      ? "✅ Case 1: subtotal 1000 − 100 coupon + 300 express = ₹1200 ✔"
+    o1.total === 900 && o1.discount === 100 && o1.shippingFee === 0 && o1.shippingMethod === "free" && o1.couponCode === `${P}10`
+      ? "✅ Case 1: subtotal 1000 − 100 coupon, free shipping = ₹900 ✔"
       : `❌ Case 1 wrong: total=${o1.total} discount=${o1.discount} ship=${o1.shippingFee} method=${o1.shippingMethod}`
   );
 

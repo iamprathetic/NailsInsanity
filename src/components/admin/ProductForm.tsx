@@ -383,7 +383,7 @@ export function ProductForm({
             onChange={(e) => set("featured", e.target.checked)}
             className="h-4 w-4 accent-navy"
           />
-          Featured
+          Featured (show on homepage)
         </label>
       </div>
 

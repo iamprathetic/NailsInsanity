@@ -12,8 +12,12 @@ export function ShippingMethodSelector({
 }) {
   return (
     <div>
-      <h2 className="font-display text-xl text-navy">Shipping method</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <h2 className="font-display text-xl text-navy">Shipping</h2>
+      <div
+        className={`mt-3 grid gap-3 ${
+          shippingMethods.length > 1 ? "sm:grid-cols-2" : ""
+        }`}
+      >
         {shippingMethods.map((m) => {
           const selected = value === m.id;
           return (

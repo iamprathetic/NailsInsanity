@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { MYSTERY_EVERY } from "@/lib/mystery";
+import { offerDiscountFor, offerUnlocked } from "@/lib/offer";
+import { shippingMethods } from "@/lib/site";
 
 export type CartItem = {
   productId: string;
@@ -29,8 +30,10 @@ type CartContextValue = {
   items: CartItem[];
   count: number;
   total: number;
-  // Free "buy 2, get 1" mystery sets earned: floor(count / 2).
-  mysteryCount: number;
+  // "10% off above ₹3000" offer: whether the cart qualifies, and the
+  // discount in rupees (0 when not unlocked).
+  offerUnlocked: boolean;
+  offerDiscount: number;
   hydrated: boolean;
   addItem: (item: CartItem) => void;
   removeItem: (productId: string, size: string) => void;
@@ -69,7 +72,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setItems(JSON.parse(raw));
       const savedShipping = localStorage.getItem(SHIPPING_KEY);
-      if (savedShipping) setShippingMethod(savedShipping);
+      // Ignore a saved method that no longer exists (e.g. the retired
+      // "express" option).
+      if (savedShipping && shippingMethods.some((m) => m.id === savedShipping))
+        setShippingMethod(savedShipping);
       const savedCoupon = localStorage.getItem(COUPON_KEY);
       if (savedCoupon) setCoupon(JSON.parse(savedCoupon));
     } catch {
@@ -109,6 +115,42 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [coupon, hydrated]);
 
+  // Keep an applied coupon's discount in sync with the cart. The discount is
+  // worked out from the subtotal at the moment it's applied, so re-check it
+  // whenever the cart changes — otherwise the total shown could differ from
+  // what the server actually charges.
+  const couponCode = coupon?.code;
+  useEffect(() => {
+    if (!hydrated || !couponCode) return;
+    if (items.length === 0) {
+      setCoupon(null);
+      return;
+    }
+    const qty = items.reduce((n, i) => n + i.qty, 0);
+    const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/coupon/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: couponCode, qty, subtotal }),
+        });
+        if (!res.ok) return; // rate-limited / network: keep what we have
+        const data = await res.json();
+        if (cancelled) return;
+        if (data.ok) setCoupon({ code: data.code, discount: data.discount });
+        else setCoupon(null);
+      } catch {
+        /* keep the current coupon on network errors */
+      }
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [items, hydrated, couponCode]);
+
   async function refreshCartStock() {
   if (items.length === 0) return;
 
@@ -134,34 +176,32 @@ export function CartProvider({ children }: { children: ReactNode }) {
       latest.map((p) => [p.id, p.stock])
     );
 
+    // Only touch state when something actually changed. (Always setting a
+    // new array re-rendered the cart, which re-ran this check in a loop.)
     let changed = false;
+    items.forEach((item) => {
+      const latestStock = stockMap.get(item.productId);
+      if (latestStock === undefined) return;
+      if (Math.min(item.qty, latestStock) !== item.qty || latestStock !== item.stock)
+        changed = true;
+    });
 
-    setItems((prev) =>
-      prev.map((item) => {
-        const latestStock = stockMap.get(item.productId);
-
-        if (latestStock === undefined) return item;
-
-        const newQty = Math.min(
-          item.qty,
-          latestStock
-        );
-
-        if (
-          newQty !== item.qty ||
-          latestStock !== item.stock
-        ) {
-          changed = true;
-        }
-
-        return {
-          ...item,
-          stock: latestStock,
-          qty: newQty,
-        };
-      })
-    );
-
+    if (changed) {
+      // Apply to the latest cart (it may have changed while we were fetching).
+      setItems((prev) =>
+        prev
+          .map((item) => {
+            const latestStock = stockMap.get(item.productId);
+            if (latestStock === undefined) return item;
+            return {
+              ...item,
+              stock: latestStock,
+              qty: Math.min(item.qty, latestStock),
+            };
+          })
+          .filter((i) => i.qty > 0)
+      );
+    }
     setStockUpdated(changed);
   } catch {
     // ignore
@@ -197,13 +237,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const value = useMemo<CartContextValue>(() => {
     const count = items.reduce((n, i) => n + i.qty, 0);
     const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-    const mysteryCount = Math.floor(count / MYSTERY_EVERY);
 
     return {
       items,
       count,
       total,
-      mysteryCount,
+      offerUnlocked: offerUnlocked(total),
+      offerDiscount: offerDiscountFor(total),
       stockUpdated,
       refreshCartStock,
       hydrated,

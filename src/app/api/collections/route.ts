@@ -8,9 +8,8 @@ export async function GET(req: Request) {
   }
   try {
     const collections = await prisma.collection.findMany({
-      orderBy: {
-        name: "asc",
-      },
+      // Same owner-set order as the homepage.
+      orderBy: { createdAt: "asc" },
       select: {
         id: true,
         name: true,

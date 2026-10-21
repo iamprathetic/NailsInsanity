@@ -1,8 +1,30 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ProductCard } from "@/components/ProductCard";
 import { getActiveProducts, searchProducts } from "@/lib/products";
 
-export const metadata: Metadata = { title: "Shop" };
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}): Promise<Metadata> {
+  const { q } = await searchParams;
+  const query = q?.trim();
+  // Search result pages shouldn't be indexed (endless near-duplicates).
+  if (query) {
+    return pageMetadata({
+      title: `Search: ${query}`,
+      path: "/shop",
+      noIndex: true,
+    });
+  }
+  return pageMetadata({
+    title: "Shop All Press-On Nails",
+    path: "/shop",
+    description:
+      "Shop every hand-painted press-on nail set — solid colours, French tips, cat eye, glitter, toe sets and more. Reusable, 24 nails per set, free pan-India shipping.",
+  });
+}
 
 // Always reflect the latest catalog the owner has published.
 export const dynamic = "force-dynamic";
@@ -30,7 +52,7 @@ export default async function ShopPage({
         <p className="mx-auto mt-3 max-w-md text-sm text-ink/60">
           {query
             ? `${products.length} ${products.length === 1 ? "design" : "designs"} found`
-            : "Hand painted, reusable press-on sets. Free shipping across India."}
+            : "Hand painted, reusable press-on sets. Free pan-India shipping."}
         </p>
       </header>
 

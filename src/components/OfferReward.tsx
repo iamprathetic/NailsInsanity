@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
+import { OFFER_MIN_SUBTOTAL, OFFER_PERCENT } from "@/lib/offer";
+import { formatPrice } from "@/lib/format";
 
-// Watches the cart's earned mystery-set count. Whenever it goes UP (the
-// customer just unlocked a new free mystery set), it fires a confetti /
-// party-popper celebration and shows a short toast.
-export function MysteryReward() {
-  const { mysteryCount, hydrated } = useCart();
-  const prev = useRef<number | null>(null);
+// Watches whether the cart qualifies for the "10% off above ₹3000" offer.
+// The moment it flips to unlocked (the customer just crossed the threshold),
+// it fires a confetti / party-popper celebration and shows a short toast.
+export function OfferReward() {
+  const { offerUnlocked, hydrated } = useCart();
+  const prev = useRef<boolean | null>(null);
   const [show, setShow] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -16,17 +18,17 @@ export function MysteryReward() {
     if (!hydrated) return;
     // First run after hydration: record the baseline, don't celebrate.
     if (prev.current === null) {
-      prev.current = mysteryCount;
+      prev.current = offerUnlocked;
       return;
     }
-    if (mysteryCount > prev.current) {
+    if (offerUnlocked && !prev.current) {
       celebrate();
       setShow(true);
       if (hideTimer.current) clearTimeout(hideTimer.current);
       hideTimer.current = setTimeout(() => setShow(false), 4500);
     }
-    prev.current = mysteryCount;
-  }, [mysteryCount, hydrated]);
+    prev.current = offerUnlocked;
+  }, [offerUnlocked, hydrated]);
 
   useEffect(() => {
     return () => {
@@ -42,10 +44,11 @@ export function MysteryReward() {
         <span className="text-2xl">🎁</span>
         <div>
           <p className="font-display text-lg leading-tight text-navy">
-            You unlocked a FREE Mystery Set!
+            You unlocked {OFFER_PERCENT}% additional off!
           </p>
           <p className="text-sm text-ink/60">
-            A surprise hand-picked set — revealed when your order arrives. 🎉
+            Your order is above {formatPrice(OFFER_MIN_SUBTOTAL)} — the discount
+            is applied automatically. 🎉
           </p>
         </div>
       </div>

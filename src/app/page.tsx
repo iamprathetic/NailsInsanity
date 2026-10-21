@@ -1,23 +1,36 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { pageMetadata, siteJsonLd } from "@/lib/seo";
 import { ProductCard } from "@/components/ProductCard";
 import { getHomeSections } from "@/lib/collections";
-import { getBestSellers, type ProductView } from "@/lib/products";
+import {
+  getBestSellers,
+  getFeaturedProducts,
+  type ProductView,
+} from "@/lib/products";
+
+export const metadata: Metadata = pageMetadata({ path: "/" });
 
 // Render on demand so newly-added products / collections always show up.
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [{ collections, uncategorized }, bestSellers] = await Promise.all([
-    getHomeSections(),
-    getBestSellers(),
-  ]);
+  const [{ collections, uncategorized }, bestSellers, featured] =
+    await Promise.all([
+      getHomeSections(),
+      getBestSellers(),
+      getFeaturedProducts(),
+    ]);
   const isEmpty =
     collections.length === 0 &&
     uncategorized.length === 0 &&
-    bestSellers.length === 0;
+    bestSellers.length === 0 &&
+    featured.length === 0;
 
   return (
     <>
+      <JsonLd data={siteJsonLd()} />
       {/* ── Hero ─────────────────────────────────────────────── */}
       <section className="relative overflow-hidden bg-gradient-to-b from-mist to-white">
         <div className="mx-auto max-w-6xl px-5 pt-16 pb-8 text-center md:pt-20 md:pb-10">
@@ -51,6 +64,14 @@ export default async function HomePage() {
         </section>
       ) : (
         <>
+          {featured.length > 0 && (
+            <ProductSection
+              eyebrow="Handpicked"
+              title="Featured"
+              products={featured}
+              href="/featured"
+            />
+          )}
           {bestSellers.length > 0 && (
             <ProductSection
               eyebrow="Collection"

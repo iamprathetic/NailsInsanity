@@ -1,8 +1,8 @@
 // Site-wide scrolling promo/announcement bar shown above the nav.
 // Add more strings to MESSAGES to rotate multiple offers through the ticker.
-const MESSAGES = [
-  "Buy any 2 sets and get 1 mysterious press-on nail set FREE",
-];
+import { OFFER_HEADLINE } from "@/lib/offer";
+
+const MESSAGES = [OFFER_HEADLINE];
 
 export function AnnouncementBar() {
   // Repeat the messages enough times to fill the width, then duplicate the

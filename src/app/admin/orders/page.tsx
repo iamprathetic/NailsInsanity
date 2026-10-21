@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { formatPrice, parseJsonArray } from "@/lib/format";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { OrderStatusSelect } from "@/components/admin/OrderStatusSelect";
+import { shippingLabelFor } from "@/lib/site";
+import { splitOrderDiscount } from "@/lib/offer";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +39,7 @@ export default async function AdminOrdersPage() {
         <div className="mt-6 space-y-4">
           {orders.map((o) => {
             const items = parseJsonArray<LineItem>(o.items);
+            const split = splitOrderDiscount(o);
             return (
               <div
                 key={o.id}
@@ -72,9 +75,14 @@ export default async function AdminOrdersPage() {
                         </li>
                       ))}
                     </ul>
-                    {o.discount > 0 && (
+                    {split.offer > 0 && (
                       <p className="mt-2 text-xs text-green-700">
-                        Coupon {o.couponCode}: −{formatPrice(o.discount)}
+                        Offer discount: −{formatPrice(split.offer)}
+                      </p>
+                    )}
+                    {split.coupon > 0 && (
+                      <p className="mt-2 text-xs text-green-700">
+                        Coupon {o.couponCode}: −{formatPrice(split.coupon)}
                       </p>
                     )}
                   </div>
@@ -90,9 +98,7 @@ export default async function AdminOrdersPage() {
                         {o.address}, {o.city}, {o.state} - {o.pincode}
                       </p>
                       <p className="mt-1 font-medium text-navy">
-                        {o.shippingMethod === "express"
-                          ? "🚀 Express shipping (2–4 days)"
-                          : "Free shipping (7–14 days)"}
+                        {shippingLabelFor(o.shippingMethod)}
                       </p>
                     </div>
                   </div>

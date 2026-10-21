@@ -10,6 +10,7 @@ import { Button, ButtonLink } from "@/components/Button";
 import { cloudinaryUrl } from "@/lib/cloudinaryUrl";
 import { BestSellers } from "@/components/BestSellers";
 import { ShippingMethodSelector } from "@/components/ShippingMethodSelector";
+import { OFFER_PERCENT, OFFER_MIN_SUBTOTAL, amountToUnlock } from "@/lib/offer";
 
 export default function CartPage() {
   const {
@@ -17,7 +18,8 @@ export default function CartPage() {
     total,
     setQty,
     removeItem,
-    mysteryCount,
+    offerUnlocked,
+    offerDiscount,
     refreshCartStock,
     stockUpdated,
     shippingMethod,
@@ -38,7 +40,7 @@ export default function CartPage() {
 
   const shippingFee = shippingFeeFor(shippingMethod);
   const discount = coupon?.discount ?? 0;
-  const grandTotal = Math.max(0, total - discount) + shippingFee;
+  const grandTotal = Math.max(0, total - offerDiscount - discount) + shippingFee;
 
   async function handleApplyCoupon() {
     setCouponError("");
@@ -167,26 +169,35 @@ export default function CartPage() {
           ))}
         </ul>
 
-          {mysteryCount > 0 ? (
+          {offerUnlocked ? (
             <div className="mt-6 rounded-2xl border border-royal/20 bg-royal/5 p-5">
               <div className="flex items-center gap-4">
-                <span className="text-3xl">🎁</span>
+                <span className="text-3xl">🎉</span>
                 <div className="flex-1">
                   <p className="font-display text-lg text-navy">
-                    Mystery Set × {mysteryCount}{" "}
-                    <span className="text-green-700">— FREE</span>
+                    {OFFER_PERCENT}% additional off unlocked{" "}
+                    <span className="text-green-700">
+                      — you save {formatPrice(offerDiscount)}
+                    </span>
                   </p>
                   <p className="text-sm text-ink/60">
-                    A surprise hand-picked set, revealed when your order arrives!
+                    Your order is above {formatPrice(OFFER_MIN_SUBTOTAL)}, so the
+                    discount is applied automatically.
                   </p>
                 </div>
               </div>
             </div>
           ) : (
             <div className="mt-6 rounded-2xl border border-dashed border-royal/30 bg-royal/5 p-4 text-center text-sm text-ink/70">
-              Add <span className="font-semibold text-royal">1 more set</span> to
-              unlock a{" "}
-              <span className="font-semibold text-royal">FREE Mystery Set</span> 🎁
+              Add{" "}
+              <span className="font-semibold text-royal">
+                {formatPrice(amountToUnlock(total))} more
+              </span>{" "}
+              to unlock{" "}
+              <span className="font-semibold text-royal">
+                {OFFER_PERCENT}% off your order
+              </span>{" "}
+              🎉
             </div>
           )}
 
@@ -255,15 +266,15 @@ export default function CartPage() {
               <dt className="text-ink/60">Subtotal</dt>
               <dd className="text-navy">{formatPrice(total)}</dd>
             </div>
-            {mysteryCount > 0 && (
+            {offerDiscount > 0 && (
               <div className="flex justify-between">
-                <dt className="text-ink/60">Mystery Set × {mysteryCount}</dt>
-                <dd className="text-green-700">FREE</dd>
+                <dt className="text-ink/60">Offer ({OFFER_PERCENT}% off)</dt>
+                <dd className="text-green-700">−{formatPrice(offerDiscount)}</dd>
               </div>
             )}
             {discount > 0 && (
               <div className="flex justify-between">
-                <dt className="text-ink/60">Discount</dt>
+                <dt className="text-ink/60">Coupon discount</dt>
                 <dd className="text-green-700">−{formatPrice(discount)}</dd>
               </div>
             )}

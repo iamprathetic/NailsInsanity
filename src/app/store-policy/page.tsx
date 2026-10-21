@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { LegalPage } from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy",
+  path: "/store-policy",
+  description:
+    "How Nails Insanity collects, uses and protects your personal information.",
+});
 
 export default function StorePolicyPage() {
   return (

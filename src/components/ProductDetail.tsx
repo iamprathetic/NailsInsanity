@@ -9,6 +9,7 @@ import { useCart } from "@/components/CartProvider";
 import { Button } from "@/components/Button";
 import { ProductLightbox } from "@/components/ProductLightbox";
 import { cloudinaryUrl } from "@/lib/cloudinaryUrl";
+import { shippingTimes } from "@/lib/site";
 
 export function ProductDetail({ product }: { product: ProductView }) {
   const router = useRouter();
@@ -261,6 +262,11 @@ export function ProductDetail({ product }: { product: ProductView }) {
           <li>✓ Available in multiple nail shapes</li>
           <li>✓ Premium finish and durability</li>
           <li>✓ Made for modern lifestyles</li>
+          <li>✓ Free pan-India shipping</li>
+          <li>
+            ✓ Dispatched within {shippingTimes.dispatch}, delivered{" "}
+            {shippingTimes.delivery} after dispatch
+          </li>
         </ul>
       </div>
     </div>

@@ -7,6 +7,7 @@ import { useCart } from "@/components/CartProvider";
 import { formatPrice } from "@/lib/format";
 import { cloudinaryUrl } from "@/lib/cloudinaryUrl";
 import { ButtonLink } from "@/components/Button";
+import { OFFER_PERCENT, amountToUnlock } from "@/lib/offer";
 
 // Quick-access cart popup opened from the nav's cart icon. Lets the customer
 // add/remove/adjust items without leaving the page. Shipping, coupon, and
@@ -19,7 +20,8 @@ export function MiniCartDrawer({
   open: boolean;
   onClose: () => void;
 }) {
-  const { items, total, setQty, removeItem } = useCart();
+  const { items, total, setQty, removeItem, offerUnlocked, offerDiscount } =
+    useCart();
 
   // Only keep the drawer in the DOM while open (or mid transition). A
   // closed-but-still-mounted fixed panel would otherwise sit off-screen via
@@ -200,7 +202,10 @@ export function MiniCartDrawer({
                 </span>
               </div>
               <p className="mt-1 text-xs text-ink/50">
-                Shipping, coupons &amp; best sellers at checkout.
+                {offerUnlocked
+                  ? `🎉 ${OFFER_PERCENT}% off unlocked — you save ${formatPrice(offerDiscount)}.`
+                  : `Add ${formatPrice(amountToUnlock(total))} more for ${OFFER_PERCENT}% off.`}{" "}
+                Free pan-India shipping.
               </p>
               <ButtonLink
                 href="/cart"
