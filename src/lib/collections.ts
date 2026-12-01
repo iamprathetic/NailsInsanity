@@ -137,3 +137,15 @@ export async function getAllCollections() {
     },
   });
 }
+
+// A collection's name + slug by id (null if none) — used to tell whether a
+// product is in the DOOM Collection.
+export async function getCollectionInfo(
+  collectionId: string | null
+): Promise<{ name: string; slug: string } | null> {
+  if (!collectionId) return null;
+  return prisma.collection.findUnique({
+    where: { id: collectionId },
+    select: { name: true, slug: true },
+  });
+}

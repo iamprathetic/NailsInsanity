@@ -10,6 +10,7 @@ import { Button, ButtonLink } from "@/components/Button";
 import { cloudinaryUrl } from "@/lib/cloudinaryUrl";
 import { BestSellers } from "@/components/BestSellers";
 import { ShippingMethodSelector } from "@/components/ShippingMethodSelector";
+import { DoomSkin } from "@/components/doom/DoomSkin";
 import { OFFER_PERCENT, OFFER_MIN_SUBTOTAL, amountToUnlock } from "@/lib/offer";
 
 export default function CartPage() {
@@ -20,6 +21,8 @@ export default function CartPage() {
     removeItem,
     offerDiscount,
     offer,
+    hasDoom,
+    simpleShipping,
     refreshCartStock,
     stockUpdated,
     shippingMethod,
@@ -81,7 +84,8 @@ export default function CartPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-5 pt-14 pb-6">
+    <DoomSkin on={hasDoom}>
+    <div className="relative mx-auto max-w-5xl px-5 pt-14 pb-6">
       <h1 className="text-4xl text-navy">Your cart</h1>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_20rem]">
@@ -230,6 +234,7 @@ export default function CartPage() {
             <ShippingMethodSelector
               value={shippingMethod}
               onChange={setShippingMethod}
+              simple={simpleShipping}
             />
           </div>
 
@@ -315,12 +320,17 @@ export default function CartPage() {
           </ButtonLink>
           <Link
             href="/shop"
-            className="mt-3 block text-center text-sm text-ink/60 hover:text-royal"
+            className={
+              hasDoom
+                ? "doom-metal mt-3 w-full px-6 py-2.5 text-sm"
+                : "mt-3 block text-center text-sm text-ink/60 hover:text-royal"
+            }
           >
             Continue shopping
           </Link>
         </aside>
       </div>
     </div>
+    </DoomSkin>
   );
 }

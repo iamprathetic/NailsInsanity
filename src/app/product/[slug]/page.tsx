@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getProductBySlug } from "@/lib/products";
-import { getRelatedForProduct } from "@/lib/collections";
+import { getCollectionInfo, getRelatedForProduct } from "@/lib/collections";
 import { ProductDetail } from "@/components/ProductDetail";
 import { ProductCard } from "@/components/ProductCard";
 import { JsonLd } from "@/components/JsonLd";
-import { doomThemeActive } from "@/lib/doom";
+import {
+  doomThemeActive,
+  isDoomCollection,
+  simpleShippingActive,
+} from "@/lib/doom";
+import { DoomSkin } from "@/components/doom/DoomSkin";
 import {
   breadcrumbJsonLd,
   pageMetadata,
@@ -42,11 +47,18 @@ export default async function ProductPage({
   const product = await getProductBySlug(slug);
   if (!product || !product.active) notFound();
 
-  const related = await getRelatedForProduct(product.id, product.collectionId);
+  const [related, collection] = await Promise.all([
+    getRelatedForProduct(product.id, product.collectionId),
+    getCollectionInfo(product.collectionId),
+  ]);
+  // DOOM theme: full green-smoky page for DOOM Collection products.
+  const themeOn = doomThemeActive();
+  const doom = themeOn && collection !== null && isDoomCollection(collection);
   const cardWidth = "w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]";
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10">
+    <DoomSkin on={doom}>
+    <div className="relative mx-auto max-w-6xl px-5 py-10">
       <JsonLd data={productJsonLd(product)} />
       <JsonLd
         data={breadcrumbJsonLd([
@@ -63,7 +75,12 @@ export default async function ProductPage({
         <span className="text-ink/70">{product.name}</span>
       </nav>
 
-      <ProductDetail product={product} doomDivider={doomThemeActive()} />
+      <ProductDetail
+        product={product}
+        doomDivider={themeOn}
+        doom={doom}
+        hideDispatch={simpleShippingActive()}
+      />
 
       {/* More from the same collection */}
       {related && (
@@ -77,7 +94,11 @@ export default async function ProductPage({
             </div>
             <Link
               href={`/collection/${related.slug}`}
-              className="hidden shrink-0 text-sm font-medium text-navy hover:text-royal sm:inline-flex"
+              className={
+                doom
+                  ? "doom-metal hidden shrink-0 px-5 py-2 text-sm sm:inline-flex"
+                  : "hidden shrink-0 text-sm font-medium text-navy hover:text-royal sm:inline-flex"
+              }
             >
               View all →
             </Link>
@@ -94,7 +115,13 @@ export default async function ProductPage({
               className={`group ${cardWidth}`}
               aria-label={`View all ${related.name}`}
             >
-              <div className="flex aspect-[4/5] flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-mist/40 text-navy transition-colors group-hover:border-navy group-hover:text-royal">
+              <div
+                className={
+                  doom
+                    ? "doom-metal doom-metal-card flex aspect-[4/5] flex-col items-center justify-center"
+                    : "flex aspect-[4/5] flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-mist/40 text-navy transition-colors group-hover:border-navy group-hover:text-royal"
+                }
+              >
                 <span className="text-3xl leading-none">→</span>
                 <span className="mt-2 text-sm font-medium">View all</span>
               </div>
@@ -103,5 +130,6 @@ export default async function ProductPage({
         </section>
       )}
     </div>
+    </DoomSkin>
   );
 }

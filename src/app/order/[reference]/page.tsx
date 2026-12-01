@@ -4,6 +4,13 @@ import { prisma } from "@/lib/prisma";
 import { formatPrice, parseJsonArray } from "@/lib/format";
 import { ButtonLink } from "@/components/Button";
 import { shippingLabelFor } from "@/lib/site";
+import {
+  DOOM,
+  doomThemeActive,
+  isDoomCollection,
+  simpleShippingActive,
+} from "@/lib/doom";
+import { DoomSkin } from "@/components/doom/DoomSkin";
 import { isEmailConfigured } from "@/lib/email";
 import { splitOrderDiscount } from "@/lib/offer";
 
@@ -14,7 +21,13 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-type LineItem = { name: string; size?: string; qty: number; price: number };
+type LineItem = {
+  productId?: string;
+  name: string;
+  size?: string;
+  qty: number;
+  price: number;
+};
 
 export default async function OrderPage({
   params,
@@ -28,8 +41,27 @@ export default async function OrderPage({
   const items = parseJsonArray<LineItem>(order.items);
   const split = splitOrderDiscount(order);
 
+  // DOOM theme while it's on, if the order has a DOOM Collection product.
+  let doom = false;
+  if (doomThemeActive()) {
+    const ids = [
+      ...new Set(
+        items.map((i) => i.productId).filter((id): id is string => Boolean(id))
+      ),
+    ];
+    if (ids.length > 0) {
+      const rows = await prisma.product.findMany({
+        where: { id: { in: ids } },
+        select: { collection: { select: { name: true, slug: true } } },
+      });
+      doom = rows.some((r) => r.collection && isDoomCollection(r.collection));
+    }
+  }
+  const simple = simpleShippingActive() && order.shippingMethod !== "express";
+
   return (
-    <div className="mx-auto max-w-2xl px-5 py-14 text-center">
+    <DoomSkin on={doom}>
+    <div className="relative mx-auto max-w-2xl px-5 py-14 text-center">
       <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-700">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
           <path
@@ -88,11 +120,15 @@ export default async function OrderPage({
           )}
           <div className="flex justify-between">
             <dt className="text-ink/60">
-              Shipping
+              {simple ? DOOM.simpleShipping.label : "Shipping"}
               {order.shippingMethod === "express" ? " (Express)" : ""}
             </dt>
             <dd className={order.shippingFee === 0 ? "text-green-700" : "text-navy"}>
-              {order.shippingFee === 0 ? "Free" : formatPrice(order.shippingFee)}
+              {order.shippingFee === 0
+                ? simple
+                  ? DOOM.simpleShipping.price
+                  : "Free"
+                : formatPrice(order.shippingFee)}
             </dd>
           </div>
           <div className="flex justify-between border-t border-line pt-2 text-base font-semibold">
@@ -104,9 +140,11 @@ export default async function OrderPage({
           Shipping to: {order.address}, {order.city}, {order.state} -{" "}
           {order.pincode}
         </p>
-        <p className="mt-1 text-sm text-ink/60">
-          {shippingLabelFor(order.shippingMethod)}
-        </p>
+        {!simple && (
+          <p className="mt-1 text-sm text-ink/60">
+            {shippingLabelFor(order.shippingMethod)}
+          </p>
+        )}
       </div>
 
       <div className="mt-10">
@@ -115,5 +153,6 @@ export default async function OrderPage({
         </ButtonLink>
       </div>
     </div>
+    </DoomSkin>
   );
 }

@@ -32,6 +32,12 @@ export const DOOM = {
   collectionName: "DOOM Collection",
   // Shown under the countdown.
   disclaimer: "Not affiliated with or endorsed by Marvel or Disney.",
+  // Temporary shipping wording while the theme is on (to 17 Dec inclusive):
+  // cart / checkout / order page show a simple "Standard — Free" row instead
+  // of the dispatch + delivery times, and product pages hide the dispatch
+  // bullet. From 18 Dec (or with enabled: false) the normal wording returns.
+  // Policy pages, emails and Telegram alerts always keep the normal wording.
+  simpleShipping: { enabled: true, label: "Standard", price: "Free" },
 } as const;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -83,6 +89,11 @@ export function doomPercentAt(now: number = Date.now()): number {
 // "16 days to Doomsday" / "1 day to Doomsday"
 export function doomDaysLabel(days: number): string {
   return `${days} ${days === 1 ? "day" : "days"} to Doomsday`;
+}
+
+// Whether to show the simple "Standard — Free" shipping row (see above).
+export function simpleShippingActive(now: number = Date.now()): boolean {
+  return DOOM.simpleShipping.enabled && doomThemeActive(now);
 }
 
 export function isDoomCollection(c: { name: string; slug: string }): boolean {

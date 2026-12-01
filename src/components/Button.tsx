@@ -20,7 +20,9 @@ const sizes: Record<Size, string> = {
 };
 
 function classes(variant: Variant, size: Size, className?: string) {
-  return `${base} ${variants[variant]} ${sizes[size]} ${className ?? ""}`;
+  // ni-btn / ni-btn-<variant>: hooks for the DOOM theme's metallic buttons
+  // (see .doom-skin in globals.css); no styling of their own.
+  return `ni-btn ni-btn-${variant} ${base} ${variants[variant]} ${sizes[size]} ${className ?? ""}`;
 }
 
 export function Button({

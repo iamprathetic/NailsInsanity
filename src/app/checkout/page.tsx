@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/components/CartProvider";
 import { formatPrice } from "@/lib/format";
 import { shippingEta, shippingFeeFor, shippingMethods } from "@/lib/site";
+import { DOOM } from "@/lib/doom";
+import { DoomSkin } from "@/components/doom/DoomSkin";
 import { Button, ButtonLink } from "@/components/Button";
 import { BestSellers } from "@/components/BestSellers";
 
@@ -46,8 +48,17 @@ const emptyForm = {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, total, clear, offerDiscount, offer, shippingMethod, coupon } =
-    useCart();
+  const {
+    items,
+    total,
+    clear,
+    offerDiscount,
+    offer,
+    shippingMethod,
+    coupon,
+    hasDoom,
+    simpleShipping,
+  } = useCart();
   const [form, setForm] = useState(emptyForm);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -187,7 +198,8 @@ export default function CheckoutPage() {
     "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink outline-none transition-colors focus:border-navy";
 
   return (
-    <div className="mx-auto max-w-5xl px-5 pt-12 pb-6">
+    <DoomSkin on={hasDoom}>
+    <div className="relative mx-auto max-w-5xl px-5 pt-12 pb-6">
       <h1 className="text-4xl text-navy">Checkout</h1>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_22rem]">
@@ -306,7 +318,9 @@ export default function CheckoutPage() {
             {/* Read-only shipping + coupon badges */}
             <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
               <span className="rounded-full bg-mist px-3 py-1 text-xs font-medium text-navy">
-                {shippingInfo?.label ?? "Free pan-India shipping"}
+                {simpleShipping
+                  ? `${DOOM.simpleShipping.label} shipping · ${DOOM.simpleShipping.price}`
+                  : (shippingInfo?.label ?? "Free pan-India shipping")}
               </span>
               {offerDiscount > 0 && (
                 <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
@@ -342,15 +356,23 @@ export default function CheckoutPage() {
                 </div>
               )}
               <div className="flex justify-between">
-                <dt className="text-ink/60">Shipping</dt>
+                <dt className="text-ink/60">
+                  {simpleShipping ? DOOM.simpleShipping.label : "Shipping"}
+                </dt>
                 <dd className={shippingFee === 0 ? "text-green-700" : "text-navy"}>
-                  {shippingFee === 0 ? "Free" : formatPrice(shippingFee)}
+                  {shippingFee === 0
+                    ? simpleShipping
+                      ? DOOM.simpleShipping.price
+                      : "Free"
+                    : formatPrice(shippingFee)}
                 </dd>
               </div>
             </dl>
-            <p className="mt-3 text-xs text-ink/50">
-              {shippingInfo?.eta ?? shippingEta}
-            </p>
+            {!simpleShipping && (
+              <p className="mt-3 text-xs text-ink/50">
+                {shippingInfo?.eta ?? shippingEta}
+              </p>
+            )}
 
             <div className="mt-4 flex items-baseline justify-between rounded-xl bg-navy/5 px-4 py-4">
               <span className="font-display text-lg text-navy">Total</span>
@@ -371,5 +393,6 @@ export default function CheckoutPage() {
 
       <BestSellers />
     </div>
+    </DoomSkin>
   );
 }

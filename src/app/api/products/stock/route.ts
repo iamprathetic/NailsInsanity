@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
+import { isDoomCollection } from "@/lib/doom";
 
 export async function POST(req: Request) {
   if (!rateLimit(`products-stock:${clientIp(req)}`, 60, 60 * 1000)) {
@@ -25,10 +26,19 @@ export async function POST(req: Request) {
       select: {
         id: true,
         stock: true,
+        collection: { select: { name: true, slug: true } },
       },
     });
 
-    return NextResponse.json(products);
+    // `doom`: whether the product is in the DOOM Collection (used to switch
+    // the cart / checkout to the DOOM theme — see lib/doom.ts).
+    return NextResponse.json(
+      products.map((p) => ({
+        id: p.id,
+        stock: p.stock,
+        doom: p.collection ? isDoomCollection(p.collection) : false,
+      }))
+    );
   } catch {
     return NextResponse.json(
       { error: "Invalid request" },

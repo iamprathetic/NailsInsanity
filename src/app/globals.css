@@ -482,3 +482,164 @@ h3,
 .doom-chrome .site-logo :is(.text-navy, .text-navy\/70) {
   color: #16256b;
 }
+
+/* ── DOOM skin: DOOM product pages, cart, mini-cart, checkout, order page ──
+   .doom-skin is only added (by <DoomSkin> / the mini-cart) while the theme
+   is on and a DOOM Collection product is involved. */
+main:has(> .doom-page) {
+  display: flex;
+  flex-direction: column;
+}
+.doom-page {
+  flex: 1;
+}
+
+/* Light, readable text */
+.doom-skin :is(.text-navy, .text-ink) {
+  color: #ecfdf5;
+}
+.doom-skin :is(.text-ink\/80, .text-ink\/70, .text-ink\/60) {
+  color: rgba(236, 253, 245, 0.8);
+}
+.doom-skin .text-ink\/50 {
+  color: rgba(236, 253, 245, 0.68);
+}
+.doom-skin .text-royal {
+  color: #6ee7b7;
+}
+.doom-skin .text-green-700 {
+  color: #86efac;
+}
+.doom-skin .text-red-600 {
+  color: #fca5a5;
+}
+.doom-skin .text-orange-600 {
+  color: #fdba74;
+}
+.doom-skin .text-gray-300 {
+  color: rgba(236, 253, 245, 0.3);
+}
+.doom-skin a:not(.ni-btn, .doom-metal):hover :is(h3),
+.doom-skin :is(a, button):not(.ni-btn, .doom-metal):hover.text-ink\/60,
+.doom-skin :is(a, button):not(.ni-btn, .doom-metal):hover.text-ink\/50 {
+  color: #86efac;
+}
+
+/* Dark translucent cards / boxes */
+.doom-skin :is(.bg-white, .bg-mist, .bg-mist\/50, .bg-mist\/40, .bg-navy\/5, .bg-royal\/5) {
+  background-color: rgba(9, 24, 17, 0.62);
+}
+.doom-skin :is(.bg-green-50, .bg-green-100) {
+  background-color: rgba(34, 197, 94, 0.14);
+}
+.doom-skin .bg-white\/90 {
+  background-color: rgba(9, 24, 17, 0.85);
+}
+.doom-skin :is(.border-line, .border-navy\/25, .border-navy\/40, .border-royal\/20, .border-royal\/30) {
+  border-color: rgba(110, 231, 183, 0.2);
+}
+.doom-skin .border-navy {
+  border-color: rgba(110, 231, 183, 0.55);
+}
+.doom-skin :is(a, button):not(.ni-btn, .doom-metal):hover:is(.hover\:bg-mist) {
+  background-color: rgba(74, 222, 128, 0.08);
+}
+
+/* Form fields readable on dark */
+.doom-skin :is(input, textarea, select) {
+  background-color: rgba(4, 11, 8, 0.72);
+  color: #ecfdf5;
+  border-color: rgba(110, 231, 183, 0.25);
+}
+.doom-skin :is(input, textarea)::placeholder {
+  color: rgba(236, 253, 245, 0.45);
+}
+.doom-skin :is(input, textarea, select):focus {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22), 0 0 14px rgba(74, 222, 128, 0.25);
+}
+
+/* Metallic site buttons (primary / outline) */
+.doom-skin :is(.ni-btn-primary, .ni-btn-outline) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #7f978e;
+  color: #f0fff6;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #6b7c76 0%, #3a4743 38%, #1f2a27 52%, #143d2d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 0 18px rgba(74, 222, 128, 0.22),
+    0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.doom-skin .ni-btn-outline {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #4a5853 0%, #2a3532 45%, #18221f 55%, #1d2a26 100%);
+}
+.doom-skin :is(.ni-btn-primary, .ni-btn-outline)::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 45%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: skewX(-20deg);
+  transition: transform 0.75s ease;
+}
+.doom-skin :is(.ni-btn-primary, .ni-btn-outline):is(:hover, :focus-visible, :active)::after {
+  transform: skewX(-20deg) translateX(420%);
+}
+.doom-skin :is(.ni-btn-primary, .ni-btn-outline):is(:hover, :focus-visible) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 0 26px rgba(74, 222, 128, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* Product page details */
+.doom-skin .doom-chip-on {
+  border-color: #4ade80;
+  color: #ffffff;
+  background:
+    linear-gradient(180deg, #2f7a55 0%, #166c43 45%, #0e4d30 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    0 0 16px rgba(74, 222, 128, 0.55);
+}
+.doom-skin .thumb {
+  box-shadow: 0 0 0 1px rgba(110, 231, 183, 0.18);
+}
+.doom-skin .thumb-on {
+  border-color: #4ade80;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.55);
+}
+.doom-skin .zoom-pill {
+  background: linear-gradient(180deg, rgba(58, 71, 67, 0.92), rgba(16, 36, 27, 0.92));
+  color: #e6fbf0;
+  border: 1px solid rgba(127, 151, 142, 0.7);
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doom-skin :is(.ni-btn-primary, .ni-btn-outline)::after {
+    transition: none;
+  }
+}
+/* Navy blocks (e.g. the checkout "Order Summary" header) → emerald steel */
+.doom-skin .bg-navy {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #2e3b37 0%, #172420 55%, #123524 100%);
+  border-bottom: 1px solid rgba(110, 231, 183, 0.25);
+}

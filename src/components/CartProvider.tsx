@@ -10,6 +10,7 @@ import {
 } from "react";
 import { autoOfferFor, type AutoOffer } from "@/lib/offer";
 import { useNow } from "@/lib/useNow";
+import { doomThemeActive, simpleShippingActive } from "@/lib/doom";
 import { shippingMethods } from "@/lib/site";
 
 export type CartItem = {
@@ -21,6 +22,9 @@ export type CartItem = {
   qty: number;
   stock: number;
   image: string; // first product image URL or ""
+  // Set when added from a DOOM Collection product page (the server's answer
+  // from /api/products/stock takes priority once it arrives).
+  doom?: boolean;
 };
 
 export type AppliedCoupon = { code: string; discount: number };
@@ -37,6 +41,11 @@ type CartContextValue = {
   offerUnlocked: boolean;
   offerDiscount: number;
   offer: AutoOffer;
+  // DOOM theme: true while the theme is on AND the cart holds at least one
+  // DOOM Collection product (cart, mini-cart and checkout go green-smoky).
+  hasDoom: boolean;
+  // Show the simple "Standard — Free" shipping row (lib/doom.ts).
+  simpleShipping: boolean;
   hydrated: boolean;
   addItem: (item: CartItem) => void;
   removeItem: (productId: string, size: string) => void;
@@ -70,6 +79,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
   // Re-renders at midnight IST so the countdown discount updates by itself.
   const today = useNow("day");
+  // productId → in the DOOM Collection? (from the server)
+  const [doomIds, setDoomIds] = useState<Record<string, boolean>>({});
 
   // Load persisted cart + shipping + coupon choice on mount.
   useEffect(() => {
@@ -155,6 +166,42 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clearTimeout(timer);
     };
   }, [items, hydrated, couponCode]);
+
+  // Ask the server which cart products are in the DOOM Collection whenever
+  // the set of products changes (only while the theme is on).
+  const themeOn = doomThemeActive(today);
+  const idKey = [...new Set(items.map((i) => i.productId))].sort().join(",");
+  useEffect(() => {
+    if (!hydrated || !themeOn || !idKey) return;
+    const ids = idKey.split(",");
+    if (ids.every((id) => id in doomIds)) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/products/stock", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ids }),
+        });
+        if (!res.ok) return;
+        const rows: { id: string; doom?: boolean }[] = await res.json();
+        if (cancelled || !Array.isArray(rows)) return;
+        setDoomIds((prev) => {
+          const next = { ...prev };
+          for (const id of ids) next[id] = false;
+          for (const r of rows) next[r.id] = Boolean(r.doom);
+          return next;
+        });
+      } catch {
+        /* keep the local flags on network errors */
+      }
+    }, 150);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idKey, hydrated, themeOn]);
 
   async function refreshCartStock() {
   if (items.length === 0) return;
@@ -251,6 +298,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       offerUnlocked: offer.amount > 0,
       offerDiscount: offer.amount,
       offer,
+      hasDoom:
+        doomThemeActive(today) &&
+        items.some((i) => doomIds[i.productId] ?? Boolean(i.doom)),
+      simpleShipping: simpleShippingActive(today),
       stockUpdated,
       refreshCartStock,
       hydrated,
@@ -290,7 +341,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       },
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, hydrated, stockUpdated, refreshCartStock, shippingMethod, coupon, today]);
+  }, [items, hydrated, stockUpdated, refreshCartStock, shippingMethod, coupon, today, doomIds]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

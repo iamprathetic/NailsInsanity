@@ -15,10 +15,16 @@ import { DoomDivider } from "@/components/doom/DoomDivider";
 export function ProductDetail({
   product,
   doomDivider = false,
+  doom = false,
+  hideDispatch = false,
 }: {
   product: ProductView;
   // DOOM theme: show a rune divider under the name/price.
   doomDivider?: boolean;
+  // DOOM Collection product while the theme is on (metallic controls).
+  doom?: boolean;
+  // Hide the "Dispatched within…" bullet (temporary — see lib/doom.ts).
+  hideDispatch?: boolean;
 }) {
   const router = useRouter();
   const { addItem } = useCart();
@@ -95,6 +101,7 @@ export function ProductDetail({
       qty,
       stock: liveStock,
       image: product.images[0] ?? "",
+      doom,
     });
     if (buyNow) {
       router.push("/cart");
@@ -128,7 +135,7 @@ export function ProductDetail({
                 sizes="(min-width: 768px) 50vw, 100vw"
                 className="object-cover"
               />
-              <span className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-xs font-medium text-navy shadow-sm backdrop-blur-sm">
+              <span className="zoom-pill pointer-events-none absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-xs font-medium text-navy shadow-sm backdrop-blur-sm">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                   <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
                   <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -157,8 +164,8 @@ export function ProductDetail({
               <button
                 key={i}
                 onClick={() => setActiveImage(i)}
-                className={`relative h-20 w-20 overflow-hidden rounded-xl border-2 transition-colors ${
-                  i === activeImage ? "border-navy" : "border-transparent"
+                className={`thumb relative h-20 w-20 overflow-hidden rounded-xl border-2 transition-colors ${
+                  i === activeImage ? "thumb-on border-navy" : "border-transparent"
                 }`}
               >
                 <Image
@@ -193,7 +200,9 @@ export function ProductDetail({
                     setSize(s);
                     setError("");
                   }}
-                  className={`min-w-11 rounded-full border px-4 py-2 text-sm transition-colors ${
+                  className={`${doom ? "doom-metal " : ""}${
+                    doom && size === s ? "doom-chip-on " : ""
+                  }min-w-11 rounded-full border px-4 py-2 text-sm transition-colors ${
                     size === s
                       ? "border-navy bg-navy text-white"
                       : "border-navy/25 text-navy hover:border-navy"
@@ -209,7 +218,11 @@ export function ProductDetail({
         {/* Quantity */}
         <div className="mt-8">
           <p className="text-sm font-medium text-navy">Quantity</p>
-          <div className="mt-3 inline-flex items-center rounded-full border border-navy/25">
+          <div
+            className={`mt-3 inline-flex items-center rounded-full border border-navy/25 ${
+              doom ? "doom-metal" : ""
+            }`}
+          >
             <button
               onClick={() => setQty((q) => Math.max(1, q - 1))}
               className="px-4 py-2 text-lg text-navy hover:text-royal"
@@ -272,10 +285,12 @@ export function ProductDetail({
           <li>✓ Premium finish and durability</li>
           <li>✓ Made for modern lifestyles</li>
           <li>✓ Free pan-India shipping</li>
-          <li>
-            ✓ Dispatched within {shippingTimes.dispatch}, delivered{" "}
-            {shippingTimes.delivery} after dispatch
-          </li>
+          {!hideDispatch && (
+            <li>
+              ✓ Dispatched within {shippingTimes.dispatch}, delivered{" "}
+              {shippingTimes.delivery} after dispatch
+            </li>
+          )}
         </ul>
       </div>
     </div>

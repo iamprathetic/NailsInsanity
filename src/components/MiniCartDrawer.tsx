@@ -7,6 +7,7 @@ import { useCart } from "@/components/CartProvider";
 import { formatPrice } from "@/lib/format";
 import { cloudinaryUrl } from "@/lib/cloudinaryUrl";
 import { ButtonLink } from "@/components/Button";
+import { DoomSmoke } from "@/components/doom/DoomSmoke";
 import { OFFER_PERCENT, amountToUnlock } from "@/lib/offer";
 
 // Quick-access cart popup opened from the nav's cart icon. Lets the customer
@@ -20,7 +21,7 @@ export function MiniCartDrawer({
   open: boolean;
   onClose: () => void;
 }) {
-  const { items, total, setQty, removeItem, offerDiscount, offer } =
+  const { items, total, setQty, removeItem, offerDiscount, offer, hasDoom } =
     useCart();
 
   // Only keep the drawer in the DOM while open (or mid transition). A
@@ -83,8 +84,9 @@ export function MiniCartDrawer({
         aria-label="Cart"
         className={`fixed right-0 top-0 z-[80] flex h-dvh w-full max-w-sm flex-col bg-white shadow-2xl transition-transform duration-300 ${
           visible ? "translate-x-0" : "translate-x-full"
-        }`}
+        } ${hasDoom ? "doom-zone doom-skin doom-section isolate" : ""}`}
       >
+        {hasDoom && <DoomSmoke />}
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="font-display text-xl text-navy">
             Your Cart {items.length > 0 && `(${items.length})`}
