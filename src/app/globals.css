@@ -643,3 +643,7 @@ main:has(> .doom-page) {
     linear-gradient(180deg, #2e3b37 0%, #172420 55%, #123524 100%);
   border-bottom: 1px solid rgba(110, 231, 183, 0.25);
 }
+/* Divider lines between cart items on dark */
+.doom-skin .divide-line > * {
+  border-color: rgba(110, 231, 183, 0.18);
+}
