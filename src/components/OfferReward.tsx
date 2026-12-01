@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { OFFER_MIN_SUBTOTAL, OFFER_PERCENT } from "@/lib/offer";
 import { formatPrice } from "@/lib/format";
-import { doomDaysLabel } from "@/lib/doom";
 
 // Watches which automatic offer the cart gets (the DOOM countdown % or "10%
 // off above ₹3000" — whichever is bigger). The moment a new one becomes
@@ -53,8 +52,8 @@ export function OfferReward() {
                 Doomsday offer unlocked: {offer.percent}% off!
               </p>
               <p className="text-sm text-ink/60">
-                {doomDaysLabel(offer.percent)} — the discount is applied
-                automatically. 🎉
+                {offer.percent}% OFF everything today — only till midnight.
+                Applied automatically. 🎉
               </p>
             </>
           ) : (

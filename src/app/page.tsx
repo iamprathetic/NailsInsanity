@@ -198,16 +198,30 @@ function ProductSection({
 
   return (
     <section className="mx-auto max-w-6xl px-5 pt-3 pb-14">
-      <div className="flex items-end justify-between gap-4">
-        <div>
+      <div
+        className={
+          doom
+            ? "flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between"
+            : "flex items-end justify-between gap-4"
+        }
+      >
+        <div className="min-w-0">
           <p className="eyebrow text-royal">{eyebrow}</p>
-          <h2 className="mt-2 text-4xl text-navy">{title}</h2>
+          <h2
+            className={
+              doom
+                ? "mt-2 whitespace-nowrap text-[2rem] leading-tight text-navy sm:text-4xl"
+                : "mt-2 text-4xl text-navy"
+            }
+          >
+            {title}
+          </h2>
         </div>
         <Link
           href={href}
           className={
             doom
-              ? "doom-metal hidden shrink-0 px-5 py-2 text-sm sm:inline-flex"
+              ? "doom-metal shrink-0 px-5 py-2 text-sm"
               : "hidden shrink-0 text-sm font-medium text-navy hover:text-royal sm:inline-flex"
           }
         >

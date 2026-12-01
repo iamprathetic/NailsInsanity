@@ -3,7 +3,6 @@
 import {
   DOOM,
   DOOM_RELEASE_MS,
-  doomDaysLabel,
   doomPercentAt,
 } from "@/lib/doom";
 import { useMounted, useNow } from "@/lib/useNow";
@@ -68,12 +67,15 @@ export function DoomCountdown() {
           </div>
         ))}
       </div>
+      {/* Daily offer — the % changes at midnight IST (16% on 1 Dec, 15% on
+          2 Dec …), so it says "today" rather than a days-left count that
+          would differ from the clock's whole days. */}
       {percent > 0 && (
         <p
           className="doom-offer mx-auto mt-6 max-w-md text-base font-semibold sm:text-lg"
           suppressHydrationWarning
         >
-          {doomDaysLabel(percent)} — {percent}% OFF everything today
+          {percent}% OFF everything today — only till midnight
         </p>
       )}
     </div>

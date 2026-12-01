@@ -4,7 +4,7 @@
 // During the DOOM countdown it shows "16% OFF everything — 16 days to
 // Doomsday" (updating at midnight IST); otherwise the 10% offer.
 import { OFFER_HEADLINE } from "@/lib/offer";
-import { doomDaysLabel, doomPercentAt } from "@/lib/doom";
+import { doomPercentAt } from "@/lib/doom";
 import { useMounted, useNow } from "@/lib/useNow";
 
 export function AnnouncementBar() {
@@ -13,7 +13,7 @@ export function AnnouncementBar() {
   const doomPercent = doomPercentAt(now);
   const MESSAGES = [
     doomPercent > 0
-      ? `${doomPercent}% OFF everything — ${doomDaysLabel(doomPercent)}`
+      ? `Doomsday offer: ${doomPercent}% OFF everything today`
       : OFFER_HEADLINE,
   ];
   // Repeat the messages enough times to fill the width, then duplicate the

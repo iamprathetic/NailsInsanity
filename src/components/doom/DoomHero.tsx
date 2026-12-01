@@ -40,7 +40,7 @@ export function DoomHero({ showButton }: { showButton: boolean }) {
         <p className="mt-4 text-[11px] text-white/60">{DOOM.disclaimer}</p>
         {showButton && (
           <a href="#doom-collection" className="doom-metal mt-7 px-8 py-3.5 text-base">
-            Shop the DOOM Collection
+            Shop The DOOM Collection
           </a>
         )}
       </div>

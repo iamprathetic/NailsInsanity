@@ -85,8 +85,14 @@ export default async function ProductPage({
       {/* More from the same collection */}
       {related && (
         <section className="mt-14">
-          <div className="flex items-end justify-between gap-4">
-            <div>
+          <div
+            className={
+              doom
+                ? "flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between"
+                : "flex items-end justify-between gap-4"
+            }
+          >
+            <div className="min-w-0">
               <p className="eyebrow text-royal">Collection</p>
               <h2 className="mt-2 text-3xl text-navy md:text-4xl">
                 More from {related.name}
@@ -96,7 +102,7 @@ export default async function ProductPage({
               href={`/collection/${related.slug}`}
               className={
                 doom
-                  ? "doom-metal hidden shrink-0 px-5 py-2 text-sm sm:inline-flex"
+                  ? "doom-metal shrink-0 px-5 py-2 text-sm"
                   : "hidden shrink-0 text-sm font-medium text-navy hover:text-royal sm:inline-flex"
               }
             >
