@@ -10,8 +10,16 @@ import { Button } from "@/components/Button";
 import { ProductLightbox } from "@/components/ProductLightbox";
 import { cloudinaryUrl } from "@/lib/cloudinaryUrl";
 import { shippingTimes } from "@/lib/site";
+import { DoomDivider } from "@/components/doom/DoomDivider";
 
-export function ProductDetail({ product }: { product: ProductView }) {
+export function ProductDetail({
+  product,
+  doomDivider = false,
+}: {
+  product: ProductView;
+  // DOOM theme: show a rune divider under the name/price.
+  doomDivider?: boolean;
+}) {
   const router = useRouter();
   const { addItem } = useCart();
 
@@ -171,6 +179,7 @@ export function ProductDetail({ product }: { product: ProductView }) {
       <div className="md:pt-4">
         <h1 className="text-4xl text-navy md:text-5xl">{product.name}</h1>
         <p className="mt-3 text-2xl text-royal">{formatPrice(product.price)}</p>
+        {doomDivider && <DoomDivider className="mt-5 max-w-xs" />}
 
         {/* Size selector */}
         {needsSize && (

@@ -72,7 +72,7 @@ export default async function OrderPage({
         <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
           {split.offer > 0 && (
             <div className="flex justify-between">
-              <dt className="text-ink/60">Offer discount</dt>
+              <dt className="text-ink/60">{split.offerLabel}</dt>
               <dd className="text-green-700">
                 −{formatPrice(split.offer)}
               </dd>

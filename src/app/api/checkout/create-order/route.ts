@@ -7,7 +7,7 @@ import {
   isRazorpayConfigured,
   getRazorpayClient,
 } from "@/lib/razorpay";
-import { offerDiscountFor } from "@/lib/offer";
+import { autoOfferFor } from "@/lib/offer";
 import { shippingFeeFor } from "@/lib/site";
 import { evaluateCoupon } from "@/lib/coupon";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
@@ -101,9 +101,11 @@ export async function POST(req: Request) {
 
   const paidQty = lineItems.reduce((n, i) => n + i.qty, 0);
 
-  // "10% off above ₹3000" offer — computed here on the server from the
-  // authoritative subtotal so it can't be manipulated by the client.
-  const offerDiscount = offerDiscountFor(subtotal);
+  // Automatic offer: the bigger of the DOOM countdown % (from the server's
+  // clock, in IST) and "10% off above ₹3000" — never both. Computed here on
+  // the server from the authoritative subtotal so it can't be manipulated by
+  // the client.
+  const offerDiscount = autoOfferFor(subtotal, Date.now()).amount;
 
   // Shipping is free across India. (`shippingMethod` is still accepted in the
   // request for compatibility, but only "free" exists now.)

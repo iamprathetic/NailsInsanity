@@ -6,6 +6,7 @@ import { getRelatedForProduct } from "@/lib/collections";
 import { ProductDetail } from "@/components/ProductDetail";
 import { ProductCard } from "@/components/ProductCard";
 import { JsonLd } from "@/components/JsonLd";
+import { doomThemeActive } from "@/lib/doom";
 import {
   breadcrumbJsonLd,
   pageMetadata,
@@ -62,7 +63,7 @@ export default async function ProductPage({
         <span className="text-ink/70">{product.name}</span>
       </nav>
 
-      <ProductDetail product={product} />
+      <ProductDetail product={product} doomDivider={doomThemeActive()} />
 
       {/* More from the same collection */}
       {related && (

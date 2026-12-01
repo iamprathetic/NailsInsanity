@@ -18,8 +18,8 @@ export default function CartPage() {
     total,
     setQty,
     removeItem,
-    offerUnlocked,
     offerDiscount,
+    offer,
     refreshCartStock,
     stockUpdated,
     shippingMethod,
@@ -169,7 +169,28 @@ export default function CartPage() {
           ))}
         </ul>
 
-          {offerUnlocked ? (
+          {offer.kind === "doom" ? (
+            <div className="mt-6 rounded-2xl border border-emerald-700/30 bg-gradient-to-r from-[#0d1f17] to-[#1c2a24] p-5 text-white">
+              <div className="flex items-center gap-4">
+                <span className="text-3xl" aria-hidden>
+                  🟢
+                </span>
+                <div className="flex-1">
+                  <p className="font-display text-lg">
+                    Doomsday offer: {offer.percent}% off{" "}
+                    <span className="text-emerald-300">
+                      — you save {formatPrice(offerDiscount)}
+                    </span>
+                  </p>
+                  <p className="text-sm text-white/70">
+                    Applied automatically to everything today.
+                    {offer.percent < OFFER_PERCENT &&
+                      ` Add ${formatPrice(amountToUnlock(total))} more to get ${OFFER_PERCENT}% off instead.`}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : offer.kind === "threshold" ? (
             <div className="mt-6 rounded-2xl border border-royal/20 bg-royal/5 p-5">
               <div className="flex items-center gap-4">
                 <span className="text-3xl">🎉</span>
@@ -268,7 +289,7 @@ export default function CartPage() {
             </div>
             {offerDiscount > 0 && (
               <div className="flex justify-between">
-                <dt className="text-ink/60">Offer ({OFFER_PERCENT}% off)</dt>
+                <dt className="text-ink/60">{offer.label}</dt>
                 <dd className="text-green-700">−{formatPrice(offerDiscount)}</dd>
               </div>
             )}

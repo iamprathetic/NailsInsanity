@@ -20,7 +20,7 @@ export function MiniCartDrawer({
   open: boolean;
   onClose: () => void;
 }) {
-  const { items, total, setQty, removeItem, offerUnlocked, offerDiscount } =
+  const { items, total, setQty, removeItem, offerDiscount, offer } =
     useCart();
 
   // Only keep the drawer in the DOM while open (or mid transition). A
@@ -202,9 +202,11 @@ export function MiniCartDrawer({
                 </span>
               </div>
               <p className="mt-1 text-xs text-ink/50">
-                {offerUnlocked
-                  ? `🎉 ${OFFER_PERCENT}% off unlocked — you save ${formatPrice(offerDiscount)}.`
-                  : `Add ${formatPrice(amountToUnlock(total))} more for ${OFFER_PERCENT}% off.`}{" "}
+                {offer.kind === "doom"
+                  ? `${offer.label} — you save ${formatPrice(offerDiscount)}.`
+                  : offer.kind === "threshold"
+                    ? `🎉 ${OFFER_PERCENT}% off unlocked — you save ${formatPrice(offerDiscount)}.`
+                    : `Add ${formatPrice(amountToUnlock(total))} more for ${OFFER_PERCENT}% off.`}{" "}
                 Free pan-India shipping.
               </p>
               <ButtonLink

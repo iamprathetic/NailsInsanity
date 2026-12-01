@@ -5,6 +5,9 @@ import { getCollectionBySlug } from "@/lib/collections";
 import { BestSellers } from "@/components/BestSellers";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd, pageMetadata, socialImage } from "@/lib/seo";
+import { doomThemeActive, isDoomCollection } from "@/lib/doom";
+import { DoomDivider } from "@/components/doom/DoomDivider";
+import { DoomSmoke } from "@/components/doom/DoomSmoke";
 
 export const dynamic = "force-dynamic";
 
@@ -41,8 +44,13 @@ export default async function CollectionPage({
   const c = await getCollectionBySlug(slug);
   if (!c) notFound();
 
-  return (
-    <div className="mx-auto max-w-6xl px-5 pt-16 pb-8">
+  // DOOM theme: while it's on, any collection page gets a rune divider under
+  // the title, and the DOOM collection itself gets the full smoky styling.
+  const doomOn = doomThemeActive();
+  const doomPage = doomOn && isDoomCollection(c);
+
+  const content = (
+    <div className="relative mx-auto max-w-6xl px-5 pt-16 pb-8">
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -55,6 +63,7 @@ export default async function CollectionPage({
         <p className="mx-auto mt-3 max-w-md text-sm text-ink/60">
           Hand painted, reusable press-on sets. Free pan-India shipping.
         </p>
+        {doomOn && <DoomDivider className="mx-auto mt-6 max-w-sm" />}
       </header>
 
       {c.products.length > 0 ? (
@@ -70,6 +79,14 @@ export default async function CollectionPage({
       )}
 
       <BestSellers />
+    </div>
+  );
+
+  if (!doomPage) return content;
+  return (
+    <div className="doom-zone doom-section relative isolate overflow-hidden">
+      <DoomSmoke />
+      {content}
     </div>
   );
 }

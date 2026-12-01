@@ -1,3 +1,5 @@
+import { doomPercentAt } from "@/lib/doom";
+
 // "10% off on orders above ₹3000" — the site-wide automatic offer.
 // Change the numbers here and they update everywhere (announcement bar, cart,
 // checkout, the unlock popup, and the server-side order total).
@@ -30,15 +32,52 @@ export function amountToUnlock(subtotal: number): number {
   return Math.max(0, OFFER_MIN_SUBTOTAL - subtotal);
 }
 
-// Orders store ONE combined `discount` (offer + coupon) — the database has no
-// separate column for the offer. Because the offer is worked out purely from
-// the product subtotal, the split can be recalculated for display. Orders
-// from the old "free mystery set" promotion never had the offer, so their
-// whole discount is the coupon.
+export type AutoOffer = {
+  kind: "doom" | "threshold" | null;
+  percent: number;
+  amount: number; // whole rupees, 0 when no offer applies
+  label: string; // e.g. "Doomsday offer (16% off)"
+};
+
+// The automatic (non-coupon) discount for a cart: WHICHEVER IS BIGGER of the
+// DOOM countdown % (see lib/doom.ts) and the 10%-above-₹3000 offer — never
+// both. `now` decides the countdown %; the create-order API passes the
+// server's clock, so the browser can't change it.
+export function autoOfferFor(subtotal: number, now: number = Date.now()): AutoOffer {
+  const doomPercent = doomPercentAt(now);
+  const doomAmount =
+    subtotal > 0 ? Math.round((subtotal * doomPercent) / 100) : 0;
+  const thresholdAmount = offerDiscountFor(subtotal);
+  if (doomAmount > 0 && doomAmount >= thresholdAmount) {
+    return {
+      kind: "doom",
+      percent: doomPercent,
+      amount: doomAmount,
+      label: `Doomsday offer (${doomPercent}% off)`,
+    };
+  }
+  if (thresholdAmount > 0) {
+    return {
+      kind: "threshold",
+      percent: OFFER_PERCENT,
+      amount: thresholdAmount,
+      label: `Offer (${OFFER_PERCENT}% off)`,
+    };
+  }
+  return { kind: null, percent: 0, amount: 0, label: "" };
+}
+
+// Orders store ONE combined `discount` (automatic offer + coupon) — the
+// database has no separate column for the offer. The offer is worked out
+// purely from the product subtotal and the order date (createdAt decides
+// whether the DOOM countdown % applied), so the split can be recalculated
+// for display. Orders from the old "free mystery set" promotion never had
+// the offer, so their whole discount is the coupon.
 export function splitOrderDiscount(order: {
   items: string;
   discount: number;
-}): { offer: number; coupon: number } {
+  createdAt?: Date | string | null;
+}): { offer: number; coupon: number; offerLabel: string } {
   let items: { productId?: string; price?: number; qty?: number }[] = [];
   try {
     const parsed = JSON.parse(order.items);
@@ -51,6 +90,12 @@ export function splitOrderDiscount(order: {
     (sum, i) => sum + (Number(i.price) || 0) * (Number(i.qty) || 0),
     0
   );
-  const offer = legacy ? 0 : Math.min(order.discount, offerDiscountFor(subtotal));
-  return { offer, coupon: Math.max(0, order.discount - offer) };
+  const created = order.createdAt ? new Date(order.createdAt).getTime() : NaN;
+  const auto = autoOfferFor(subtotal, Number.isFinite(created) ? created : 0);
+  const offer = legacy ? 0 : Math.min(order.discount, auto.amount);
+  return {
+    offer,
+    coupon: Math.max(0, order.discount - offer),
+    offerLabel: auto.label || "Offer discount",
+  };
 }

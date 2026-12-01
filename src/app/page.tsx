@@ -4,6 +4,11 @@ import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, siteJsonLd } from "@/lib/seo";
 import { ProductCard } from "@/components/ProductCard";
 import { getHomeSections } from "@/lib/collections";
+import { doomThemeActive, isDoomCollection, DOOM } from "@/lib/doom";
+import { DoomHero } from "@/components/doom/DoomHero";
+import { DoomDivider } from "@/components/doom/DoomDivider";
+import { DoomSmoke } from "@/components/doom/DoomSmoke";
+import type { ReactNode } from "react";
 import {
   getBestSellers,
   getFeaturedProducts,
@@ -22,6 +27,66 @@ export default async function HomePage() {
       getBestSellers(),
       getFeaturedProducts(),
     ]);
+  // DOOM theme (lib/doom.ts): decided on every request from the clock, so it
+  // switches itself off after release day with no redeploy.
+  const doomOn = doomThemeActive();
+  const doomCollection = doomOn ? collections.find(isDoomCollection) : undefined;
+  // While the theme is on, the DOOM collection gets its own section at the
+  // top instead of a normal row (no duplicate).
+  const otherCollections = doomCollection
+    ? collections.filter((c) => c !== doomCollection)
+    : collections;
+
+  const sections: { key: string; node: ReactNode }[] = [];
+  if (featured.length > 0)
+    sections.push({
+      key: "featured",
+      node: (
+        <ProductSection
+          eyebrow="Handpicked"
+          title="Featured"
+          products={featured}
+          href="/featured"
+        />
+      ),
+    });
+  if (bestSellers.length > 0)
+    sections.push({
+      key: "best",
+      node: (
+        <ProductSection
+          eyebrow="Collection"
+          title="Best Sellers"
+          products={bestSellers}
+          href="/best-sellers"
+        />
+      ),
+    });
+  for (const c of otherCollections)
+    sections.push({
+      key: c.id,
+      node: (
+        <ProductSection
+          eyebrow="Collection"
+          title={c.name}
+          products={c.products}
+          href={`/collection/${c.slug}`}
+        />
+      ),
+    });
+  if (uncategorized.length > 0)
+    sections.push({
+      key: "more",
+      node: (
+        <ProductSection
+          eyebrow="The Collection"
+          title={collections.length ? "More designs" : "Latest designs"}
+          products={uncategorized}
+          href="/shop"
+        />
+      ),
+    });
+
   const isEmpty =
     collections.length === 0 &&
     uncategorized.length === 0 &&
@@ -32,6 +97,9 @@ export default async function HomePage() {
     <>
       <JsonLd data={siteJsonLd()} />
       {/* ── Hero ─────────────────────────────────────────────── */}
+      {doomOn ? (
+        <DoomHero showButton={Boolean(doomCollection)} />
+      ) : (
       <section className="relative overflow-hidden bg-gradient-to-b from-mist to-white">
         <div className="mx-auto max-w-6xl px-5 pt-16 pb-8 text-center md:pt-20 md:pb-10">
           <p className="eyebrow animate-fade-up text-royal">
@@ -48,6 +116,26 @@ export default async function HomePage() {
           </p>
         </div>
       </section>
+      )}
+
+      {/* ── DOOM Collection (theme on only) ──────────────────── */}
+      {doomCollection && (
+        <section
+          id="doom-collection"
+          className="doom-zone doom-section relative isolate scroll-mt-16 overflow-hidden"
+        >
+          <DoomSmoke />
+          <div className="relative pt-12">
+            <ProductSection
+              eyebrow="Limited edition"
+              title={DOOM.sectionTitle}
+              products={doomCollection.products}
+              href={`/collection/${doomCollection.slug}`}
+              doom
+            />
+          </div>
+        </section>
+      )}
 
       {/* ── Collection sections ──────────────────────────────── */}
       {isEmpty ? (
@@ -63,41 +151,14 @@ export default async function HomePage() {
           </div>
         </section>
       ) : (
-        <>
-          {featured.length > 0 && (
-            <ProductSection
-              eyebrow="Handpicked"
-              title="Featured"
-              products={featured}
-              href="/featured"
-            />
-          )}
-          {bestSellers.length > 0 && (
-            <ProductSection
-              eyebrow="Collection"
-              title="Best Sellers"
-              products={bestSellers}
-              href="/best-sellers"
-            />
-          )}
-          {collections.map((c) => (
-            <ProductSection
-              key={c.id}
-              eyebrow="Collection"
-              title={c.name}
-              products={c.products}
-              href={`/collection/${c.slug}`}
-            />
+        <div className={doomOn ? "pt-8" : undefined}>
+          {sections.map((sec) => (
+            <div key={sec.key}>
+              {doomOn && <DoomDivider className="mx-auto mb-10 max-w-6xl px-5" />}
+              {sec.node}
+            </div>
           ))}
-          {uncategorized.length > 0 && (
-            <ProductSection
-              eyebrow="The Collection"
-              title={collections.length ? "More designs" : "Latest designs"}
-              products={uncategorized}
-              href="/shop"
-            />
-          )}
-        </>
+        </div>
       )}
 
       {/* ── Brand strip ──────────────────────────────────────── */}
@@ -120,11 +181,14 @@ function ProductSection({
   title,
   products,
   href,
+  doom = false,
 }: {
   eyebrow: string;
   title: string;
   products: ProductView[];
   href: string;
+  // DOOM styling: metallic "View all" button/card (inside a .doom-zone).
+  doom?: boolean;
 }) {
   // Card width per breakpoint — items scroll horizontally with snap.
   const cardWidth = "w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]";
@@ -141,7 +205,11 @@ function ProductSection({
         </div>
         <Link
           href={href}
-          className="hidden shrink-0 text-sm font-medium text-navy hover:text-royal sm:inline-flex"
+          className={
+            doom
+              ? "doom-metal hidden shrink-0 px-5 py-2 text-sm sm:inline-flex"
+              : "hidden shrink-0 text-sm font-medium text-navy hover:text-royal sm:inline-flex"
+          }
         >
           View all →
         </Link>
@@ -161,7 +229,13 @@ function ProductSection({
           className={`group ${cardWidth}`}
           aria-label={`View all ${title}`}
         >
-          <div className="flex aspect-[4/5] flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-mist/40 text-navy transition-colors group-hover:border-navy group-hover:text-royal">
+          <div
+            className={
+              doom
+                ? "doom-metal doom-metal-card flex aspect-[4/5] flex-col items-center justify-center"
+                : "flex aspect-[4/5] flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-mist/40 text-navy transition-colors group-hover:border-navy group-hover:text-royal"
+            }
+          >
             <span className="text-3xl leading-none">→</span>
             <span className="mt-2 text-sm font-medium">View all</span>
           </div>

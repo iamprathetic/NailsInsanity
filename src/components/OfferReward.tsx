@@ -4,31 +4,35 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { OFFER_MIN_SUBTOTAL, OFFER_PERCENT } from "@/lib/offer";
 import { formatPrice } from "@/lib/format";
+import { doomDaysLabel } from "@/lib/doom";
 
-// Watches whether the cart qualifies for the "10% off above ₹3000" offer.
-// The moment it flips to unlocked (the customer just crossed the threshold),
-// it fires a confetti / party-popper celebration and shows a short toast.
+// Watches which automatic offer the cart gets (the DOOM countdown % or "10%
+// off above ₹3000" — whichever is bigger). The moment a new one becomes
+// active (e.g. the customer just crossed ₹3000, or added their first item
+// during the Doomsday countdown) it fires a confetti celebration and shows a
+// short toast naming that offer.
 export function OfferReward() {
-  const { offerUnlocked, hydrated } = useCart();
-  const prev = useRef<boolean | null>(null);
+  const { offer, hydrated } = useCart();
+  const kind = offer.kind;
+  const prev = useRef<string | null | undefined>(undefined);
   const [show, setShow] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!hydrated) return;
     // First run after hydration: record the baseline, don't celebrate.
-    if (prev.current === null) {
-      prev.current = offerUnlocked;
+    if (prev.current === undefined) {
+      prev.current = kind;
       return;
     }
-    if (offerUnlocked && !prev.current) {
+    if (kind && kind !== prev.current) {
       celebrate();
       setShow(true);
       if (hideTimer.current) clearTimeout(hideTimer.current);
       hideTimer.current = setTimeout(() => setShow(false), 4500);
     }
-    prev.current = offerUnlocked;
-  }, [offerUnlocked, hydrated]);
+    prev.current = kind;
+  }, [kind, hydrated]);
 
   useEffect(() => {
     return () => {
@@ -43,13 +47,27 @@ export function OfferReward() {
       <div className="animate-fade-up pointer-events-auto flex items-center gap-3 rounded-2xl border border-royal/20 bg-white px-5 py-4 shadow-xl">
         <span className="text-2xl">🎁</span>
         <div>
-          <p className="font-display text-lg leading-tight text-navy">
-            You unlocked {OFFER_PERCENT}% additional off!
-          </p>
-          <p className="text-sm text-ink/60">
-            Your order is above {formatPrice(OFFER_MIN_SUBTOTAL)} — the discount
-            is applied automatically. 🎉
-          </p>
+          {offer.kind === "doom" ? (
+            <>
+              <p className="font-display text-lg leading-tight text-navy">
+                Doomsday offer unlocked: {offer.percent}% off!
+              </p>
+              <p className="text-sm text-ink/60">
+                {doomDaysLabel(offer.percent)} — the discount is applied
+                automatically. 🎉
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-display text-lg leading-tight text-navy">
+                You unlocked {OFFER_PERCENT}% additional off!
+              </p>
+              <p className="text-sm text-ink/60">
+                Your order is above {formatPrice(OFFER_MIN_SUBTOTAL)} — the
+                discount is applied automatically. 🎉
+              </p>
+            </>
+          )}
         </div>
       </div>
     </div>

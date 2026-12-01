@@ -134,7 +134,7 @@ function itemsTableHtml(order: Order): string {
     </table>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:10px;">
       ${line("Subtotal", esc(formatPrice(subtotalOf(items))))}
-      ${split.offer > 0 ? line("Offer discount", `−${esc(formatPrice(split.offer))}`, GREEN) : ""}
+      ${split.offer > 0 ? line(esc(split.offerLabel), `−${esc(formatPrice(split.offer))}`, GREEN) : ""}
       ${split.coupon > 0 ? line(`Coupon${order.couponCode ? ` (${esc(order.couponCode)})` : ""}`, `−${esc(formatPrice(split.coupon))}`, GREEN) : ""}
       ${line("Shipping", order.shippingFee === 0 ? "Free" : esc(formatPrice(order.shippingFee)), order.shippingFee === 0 ? GREEN : INK)}
       <tr><td colspan="2" style="border-top:1px solid ${LINE};padding-top:6px;"></td></tr>
@@ -203,7 +203,7 @@ function itemsText(order: Order): string {
     ...lines,
     "",
     `Subtotal: ${formatPrice(subtotalOf(items))}`,
-    ...(split.offer > 0 ? [`Offer discount: −${formatPrice(split.offer)}`] : []),
+    ...(split.offer > 0 ? [`${split.offerLabel}: −${formatPrice(split.offer)}`] : []),
     ...(split.coupon > 0 ? [`Coupon${order.couponCode ? ` (${order.couponCode})` : ""}: −${formatPrice(split.coupon)}`] : []),
     `Shipping: ${order.shippingFee === 0 ? "Free" : formatPrice(order.shippingFee)}`,
     `Total paid: ${formatPrice(order.total)}`,

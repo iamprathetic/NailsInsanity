@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { offerDiscountFor, offerUnlocked } from "@/lib/offer";
+import { autoOfferFor, type AutoOffer } from "@/lib/offer";
+import { useNow } from "@/lib/useNow";
 import { shippingMethods } from "@/lib/site";
 
 export type CartItem = {
@@ -30,10 +31,12 @@ type CartContextValue = {
   items: CartItem[];
   count: number;
   total: number;
-  // "10% off above ₹3000" offer: whether the cart qualifies, and the
-  // discount in rupees (0 when not unlocked).
+  // Automatic offer — the bigger of the DOOM countdown % and "10% off above
+  // ₹3000" (see lib/offer.ts): whether one applies, its amount in rupees
+  // (0 when none), and its details for labels ("Doomsday offer (16% off)").
   offerUnlocked: boolean;
   offerDiscount: number;
+  offer: AutoOffer;
   hydrated: boolean;
   addItem: (item: CartItem) => void;
   removeItem: (productId: string, size: string) => void;
@@ -65,6 +68,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [stockUpdated, setStockUpdated] = useState(false);
   const [shippingMethod, setShippingMethod] = useState("free");
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  // Re-renders at midnight IST so the countdown discount updates by itself.
+  const today = useNow("day");
 
   // Load persisted cart + shipping + coupon choice on mount.
   useEffect(() => {
@@ -237,13 +242,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const value = useMemo<CartContextValue>(() => {
     const count = items.reduce((n, i) => n + i.qty, 0);
     const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const offer = autoOfferFor(total, today);
 
     return {
       items,
       count,
       total,
-      offerUnlocked: offerUnlocked(total),
-      offerDiscount: offerDiscountFor(total),
+      offerUnlocked: offer.amount > 0,
+      offerDiscount: offer.amount,
+      offer,
       stockUpdated,
       refreshCartStock,
       hydrated,
@@ -283,7 +290,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       },
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, hydrated, stockUpdated, refreshCartStock, shippingMethod, coupon]);
+  }, [items, hydrated, stockUpdated, refreshCartStock, shippingMethod, coupon, today]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

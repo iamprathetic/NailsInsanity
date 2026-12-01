@@ -77,7 +77,7 @@ export default async function AdminOrdersPage() {
                     </ul>
                     {split.offer > 0 && (
                       <p className="mt-2 text-xs text-green-700">
-                        Offer discount: −{formatPrice(split.offer)}
+                        {split.offerLabel}: −{formatPrice(split.offer)}
                       </p>
                     )}
                     {split.coupon > 0 && (

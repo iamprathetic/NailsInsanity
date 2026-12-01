@@ -8,7 +8,6 @@ import { formatPrice } from "@/lib/format";
 import { shippingEta, shippingFeeFor, shippingMethods } from "@/lib/site";
 import { Button, ButtonLink } from "@/components/Button";
 import { BestSellers } from "@/components/BestSellers";
-import { OFFER_PERCENT } from "@/lib/offer";
 
 type RazorpayResponse = {
   razorpay_order_id: string;
@@ -47,7 +46,7 @@ const emptyForm = {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, total, clear, offerDiscount, shippingMethod, coupon } =
+  const { items, total, clear, offerDiscount, offer, shippingMethod, coupon } =
     useCart();
   const [form, setForm] = useState(emptyForm);
   const [loading, setLoading] = useState(false);
@@ -311,7 +310,9 @@ export default function CheckoutPage() {
               </span>
               {offerDiscount > 0 && (
                 <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
-                  {OFFER_PERCENT}% offer applied
+                  {offer.kind === "doom"
+                    ? `Doomsday offer (${offer.percent}% off) applied`
+                    : `${offer.percent}% offer applied`}
                 </span>
               )}
               {coupon && (
@@ -328,7 +329,7 @@ export default function CheckoutPage() {
               </div>
               {offerDiscount > 0 && (
                 <div className="flex justify-between">
-                  <dt className="text-ink/60">Offer ({OFFER_PERCENT}% off)</dt>
+                  <dt className="text-ink/60">{offer.label}</dt>
                   <dd className="text-green-700">
                     −{formatPrice(offerDiscount)}
                   </dd>

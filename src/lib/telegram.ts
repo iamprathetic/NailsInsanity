@@ -22,6 +22,7 @@ export async function notifyOwnerOfOrder(order: {
   discount?: number;
   couponCode?: string | null;
   offerDiscount?: number;
+  offerLabel?: string;
 }): Promise<void> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -45,7 +46,7 @@ export async function notifyOwnerOfOrder(order: {
     lines,
     ``,
     ...(order.offerDiscount && order.offerDiscount > 0
-      ? [`*Offer discount:* −${formatPrice(order.offerDiscount)}`]
+      ? [`*${order.offerLabel || "Offer discount"}:* −${formatPrice(order.offerDiscount)}`]
       : []),
     ...(order.discount && order.discount > 0
       ? [`*Coupon:* ${order.couponCode} (−${formatPrice(order.discount)})`]

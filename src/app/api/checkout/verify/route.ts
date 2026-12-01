@@ -101,6 +101,7 @@ export async function POST(req: Request) {
 
   // Notify the owner on Telegram and email the customer their confirmation,
   // in parallel. Neither can fail the order — both swallow their own errors.
+  const split = splitOrderDiscount(order);
   await Promise.allSettled([
     sendOrderConfirmation(order),
     notifyOwnerOfOrder({
@@ -120,9 +121,10 @@ export async function POST(req: Request) {
     })),
     total: order.total,
     shippingMethod: order.shippingMethod,
-    discount: splitOrderDiscount(order).coupon,
+    discount: split.coupon,
     couponCode: order.couponCode,
-    offerDiscount: splitOrderDiscount(order).offer,
+    offerDiscount: split.offer,
+    offerLabel: split.offerLabel,
     }),
   ]);
 

@@ -92,3 +92,263 @@ h3,
 .animate-marquee:hover {
   animation-play-state: paused;
 }
+
+/* ══ DOOM theme (time-limited — see src/lib/doom.ts) ═══════════════════
+   Original forged-iron / emerald look. Everything is scoped to .doom-*
+   classes, which are only rendered while the theme is on, so the rest of
+   the site is unaffected. Unlayered on purpose so it wins over Tailwind's
+   utility colours inside .doom-zone. */
+:root {
+  --doom-emerald: #0f3d2c;
+  --doom-glow: #4ade80;
+  --doom-iron: #1a2421;
+  --doom-steel: #5b6b66;
+  --doom-text: #ecfdf5;
+}
+
+/* Dark smoky backdrop for the DOOM section + DOOM collection page */
+.doom-section {
+  background:
+    radial-gradient(120% 70% at 50% 0%, #133826 0%, transparent 60%),
+    radial-gradient(90% 60% at 100% 100%, #0f2e22 0%, transparent 65%),
+    linear-gradient(180deg, #0a120f 0%, #070b09 100%);
+  color: var(--doom-text);
+}
+
+.doom-hero {
+  background: #050807;
+  color: var(--doom-text);
+}
+.doom-hero-shade {
+  background:
+    linear-gradient(180deg, rgba(5, 8, 7, 0.55) 0%, rgba(5, 8, 7, 0.25) 35%, rgba(5, 8, 7, 0.55) 70%, rgba(7, 11, 9, 0.95) 100%),
+    radial-gradient(70% 55% at 50% 50%, rgba(5, 8, 7, 0.55) 0%, transparent 100%),
+    linear-gradient(0deg, rgba(15, 61, 44, 0.25), rgba(15, 61, 44, 0.25));
+}
+
+/* Readable text on the dark backgrounds */
+.doom-zone :is(h1, h2, h3, p).text-navy {
+  color: var(--doom-text);
+}
+.doom-zone :is(h1, h2, h3, p).text-royal {
+  color: #6ee7b7;
+}
+.doom-zone :is(p, span).text-ink\/70,
+.doom-zone :is(p, span).text-ink\/60,
+.doom-zone :is(p, span).text-ink\/50 {
+  color: rgba(236, 253, 245, 0.78);
+}
+.doom-zone .group:hover :is(h3).group-hover\:text-royal {
+  color: #86efac;
+}
+.doom-zone .border-line {
+  border-color: rgba(110, 231, 183, 0.15);
+}
+.doom-zone .bg-mist {
+  background-color: var(--doom-iron);
+}
+
+/* Headline + clock */
+.doom-title {
+  color: #f0fff6;
+  text-shadow:
+    0 0 18px rgba(74, 222, 128, 0.35),
+    0 2px 2px rgba(0, 0, 0, 0.7);
+}
+.doom-digit {
+  min-width: 3.6rem;
+  padding: 0.45rem 0.5rem 0.4rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(143, 168, 159, 0.45);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #34403c 0%, #1b2522 55%, #12201a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
+    0 0 16px rgba(74, 222, 128, 0.18),
+    0 4px 10px rgba(0, 0, 0, 0.45);
+  color: #f0fff6;
+  text-shadow: 0 0 10px rgba(74, 222, 128, 0.45);
+}
+@media (min-width: 640px) {
+  .doom-digit {
+    min-width: 5.5rem;
+    padding: 0.7rem 0.8rem 0.6rem;
+  }
+}
+.doom-colon {
+  color: var(--doom-glow);
+  text-shadow: 0 0 10px rgba(74, 222, 128, 0.7);
+}
+.doom-offer {
+  color: #bbf7d0;
+  text-shadow: 0 0 12px rgba(74, 222, 128, 0.45), 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* Announcement bar during the countdown */
+.doom-announce {
+  background: linear-gradient(90deg, #0b1410 0%, #123524 50%, #0b1410 100%);
+  border-bottom: 1px solid rgba(74, 222, 128, 0.25);
+}
+
+/* Drifting green smoke — transforms/opacity only (GPU-friendly). */
+.doom-smoke {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.doom-smoke span {
+  position: absolute;
+  inset: -40%;
+  will-change: transform, opacity;
+}
+.doom-smoke-a {
+  background:
+    radial-gradient(28% 22% at 20% 70%, rgba(52, 211, 153, 0.32), transparent 70%),
+    radial-gradient(22% 18% at 70% 30%, rgba(34, 197, 94, 0.22), transparent 70%);
+  animation: doom-drift-a 26s ease-in-out infinite alternate;
+}
+.doom-smoke-b {
+  background:
+    radial-gradient(30% 20% at 75% 75%, rgba(16, 185, 129, 0.26), transparent 70%),
+    radial-gradient(20% 16% at 30% 25%, rgba(74, 222, 128, 0.18), transparent 70%);
+  animation: doom-drift-b 34s ease-in-out infinite alternate;
+}
+.doom-smoke-c {
+  background:
+    radial-gradient(40% 14% at 50% 90%, rgba(21, 128, 61, 0.38), transparent 75%),
+    radial-gradient(26% 18% at 50% 50%, rgba(52, 211, 153, 0.12), transparent 70%);
+  animation: doom-drift-c 22s ease-in-out infinite alternate;
+}
+@keyframes doom-drift-a {
+  from { transform: translate3d(-6%, 4%, 0) scale(1); opacity: 0.75; }
+  to { transform: translate3d(8%, -6%, 0) scale(1.15); opacity: 1; }
+}
+@keyframes doom-drift-b {
+  from { transform: translate3d(6%, -3%, 0) scale(1.1); opacity: 1; }
+  to { transform: translate3d(-8%, 5%, 0) scale(0.95); opacity: 0.7; }
+}
+@keyframes doom-drift-c {
+  from { transform: translate3d(-4%, 6%, 0) scale(1); opacity: 0.6; }
+  to { transform: translate3d(5%, -4%, 0) scale(1.2); opacity: 0.95; }
+}
+
+/* Metallic buttons / "View all" cards (DOOM areas only) */
+.doom-metal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 9999px;
+  border: 1px solid #7f978e;
+  color: #f0fff6;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #6b7c76 0%, #3a4743 38%, #1f2a27 52%, #143d2d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 0 18px rgba(74, 222, 128, 0.22),
+    0 4px 12px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.3s, transform 0.15s;
+}
+.doom-metal::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 45%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: skewX(-20deg);
+  transition: transform 0.75s ease;
+}
+.doom-metal:hover,
+.doom-metal:focus-visible,
+.group:hover .doom-metal {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 0 26px rgba(74, 222, 128, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.doom-metal:hover::after,
+.doom-metal:focus-visible::after,
+.doom-metal:active::after,
+.group:hover .doom-metal::after,
+.group:active .doom-metal::after {
+  transform: skewX(-20deg) translateX(420%);
+}
+.doom-metal:active {
+  transform: translateY(1px);
+}
+.doom-metal:focus-visible {
+  outline: 2px solid var(--doom-glow);
+  outline-offset: 2px;
+}
+.doom-metal-card {
+  border-radius: 1rem;
+  flex-direction: column;
+}
+
+/* Rune + rivet divider */
+.doom-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.doom-divider-line {
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #8a9a94 40%, #3e4a46 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.doom-divider-line--r {
+  background: linear-gradient(270deg, transparent, #8a9a94 40%, #3e4a46 100%);
+}
+.doom-rivet {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #d7e0dc 0%, #6b7c76 45%, #2a3431 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.doom-rune {
+  flex: none;
+  color: #22c55e;
+  filter: drop-shadow(0 0 4px rgba(74, 222, 128, 0.8));
+  animation: doom-rune-glow 3.5s ease-in-out infinite;
+}
+.doom-zone .doom-rune {
+  color: var(--doom-glow);
+}
+@keyframes doom-rune-glow {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doom-smoke span,
+  .doom-rune {
+    animation: none;
+  }
+  .doom-metal,
+  .doom-metal::after {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
