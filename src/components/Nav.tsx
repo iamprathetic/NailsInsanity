@@ -81,9 +81,11 @@ export function Nav() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <Logo />
+    <header className="site-header sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur-md">
+      {/* DOOM theme smoke (hidden unless SiteChrome adds .doom-chrome) */}
+      <span className="chrome-smoke" aria-hidden />
+      <div className="site-bar mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+        <Logo className="site-logo" />
 
         <nav className="hidden items-center gap-9 md:flex">
           {desktopLink(home)}
@@ -116,7 +118,7 @@ export function Nav() {
             </button>
 
             {collectionsOpen && (
-              <div className="absolute left-0 mt-3 max-h-[70vh] w-60 overflow-y-auto rounded-2xl border border-line bg-white py-1 shadow-xl">
+              <div className="site-dropdown absolute left-0 mt-3 max-h-[70vh] w-60 overflow-y-auto rounded-2xl border border-line bg-white py-1 shadow-xl">
                 <Link
                   href="/best-sellers"
                   onClick={() => setCollectionsOpen(false)}
@@ -167,7 +169,7 @@ export function Nav() {
       </div>
 
       {open && (
-        <nav className="max-h-[80vh] overflow-y-auto border-t border-line bg-white md:hidden">
+        <nav className="site-menu max-h-[80vh] overflow-y-auto border-t border-line bg-white md:hidden">
           <Link
             href={home.href}
             onClick={() => setOpen(false)}

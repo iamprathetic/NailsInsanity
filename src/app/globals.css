@@ -352,3 +352,133 @@ h3,
     scroll-behavior: auto;
   }
 }
+
+/* ── DOOM site chrome: header, announcement bar, footer ──────────────────
+   Only applies under .doom-chrome, which SiteChrome adds while the theme is
+   on (never on /admin). */
+.chrome-smoke,
+.footer-doom-divider {
+  display: none;
+}
+.doom-chrome .chrome-smoke {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.doom-chrome .chrome-smoke::before,
+.doom-chrome .chrome-smoke::after {
+  content: "";
+  position: absolute;
+  inset: -60% -30%;
+  will-change: transform, opacity;
+}
+.doom-chrome .chrome-smoke::before {
+  background:
+    radial-gradient(22% 60% at 15% 50%, rgba(52, 211, 153, 0.22), transparent 70%),
+    radial-gradient(18% 55% at 65% 40%, rgba(34, 197, 94, 0.16), transparent 70%);
+  animation: doom-drift-a 24s ease-in-out infinite alternate;
+}
+.doom-chrome .chrome-smoke::after {
+  background:
+    radial-gradient(25% 60% at 85% 60%, rgba(16, 185, 129, 0.2), transparent 70%),
+    radial-gradient(20% 50% at 40% 70%, rgba(21, 128, 61, 0.28), transparent 72%);
+  animation: doom-drift-b 32s ease-in-out infinite alternate;
+}
+
+/* Header — stays see-through with blur (backdrop-blur from Tailwind) */
+.doom-chrome .site-header {
+  background-color: rgba(7, 16, 12, 0.9);
+  border-color: rgba(110, 231, 183, 0.18);
+}
+.doom-chrome .announce-bar {
+  isolation: isolate;
+  background: linear-gradient(90deg, #0b1410 0%, #123524 50%, #0b1410 100%);
+  border-bottom: 1px solid rgba(74, 222, 128, 0.25);
+}
+
+/* Light text + icons in the header bar, dropdown and mobile menu */
+.doom-chrome :is(.site-bar, .site-menu, .site-dropdown) :is(.text-navy, .text-ink, .text-ink\/70, .text-ink\/80) {
+  color: #e6fbf0;
+}
+.doom-chrome :is(.site-bar, .site-menu, .site-dropdown) .font-semibold.text-navy {
+  color: #86efac;
+}
+.doom-chrome :is(.site-bar, .site-menu, .site-dropdown) :is(a, button):hover {
+  color: #86efac;
+}
+.doom-chrome :is(.site-menu, .site-dropdown) {
+  background-color: rgba(9, 22, 16, 0.97);
+  border-color: rgba(110, 231, 183, 0.18);
+}
+.doom-chrome :is(.site-menu, .site-dropdown) .border-line,
+.doom-chrome .site-menu .border-t {
+  border-color: rgba(110, 231, 183, 0.14);
+}
+.doom-chrome :is(.site-menu, .site-dropdown) .bg-mist\/40 {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+.doom-chrome :is(.site-menu, .site-dropdown) :is(a, button):hover {
+  background-color: rgba(74, 222, 128, 0.08);
+}
+.doom-chrome .site-bar .bg-royal {
+  background-color: #16a34a;
+}
+
+/* Logo (white PNG background) on a neat light plate with a green glow */
+.doom-chrome .site-logo {
+  padding: 3px 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef5f1 100%);
+  box-shadow:
+    0 0 0 1px rgba(110, 231, 183, 0.55),
+    0 0 14px rgba(74, 222, 128, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+}
+.doom-chrome .site-header .site-logo img {
+  height: 44px !important;
+}
+
+/* Footer */
+.doom-chrome .site-footer {
+  position: relative;
+  isolation: isolate;
+  margin-top: 0; /* no white gap above the footer */
+  border-top: 0;
+  background:
+    radial-gradient(90% 80% at 20% 0%, #133826 0%, transparent 60%),
+    linear-gradient(180deg, #0a120f 0%, #060a08 100%);
+  color: #e6fbf0;
+}
+.doom-chrome .footer-doom-divider {
+  display: block;
+  padding-top: 2px;
+}
+.doom-chrome .site-footer .text-navy {
+  color: #86efac;
+}
+.doom-chrome .site-footer :is(.text-ink\/70, .text-ink\/50) {
+  color: rgba(230, 251, 240, 0.8);
+}
+.doom-chrome .site-footer a:hover,
+.doom-chrome .site-footer a:focus-visible,
+.doom-chrome .site-footer a:active {
+  color: #86efac;
+  text-shadow: 0 0 10px rgba(74, 222, 128, 0.75);
+}
+.doom-chrome .site-footer .border-line {
+  border-color: rgba(110, 231, 183, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doom-chrome .chrome-smoke::before,
+  .doom-chrome .chrome-smoke::after {
+    animation: none;
+  }
+}
+/* Text-wordmark fallback (if the logo image fails) stays dark on the plate */
+.doom-chrome .site-logo :is(.text-navy, .text-navy\/70) {
+  color: #16256b;
+}

@@ -1,14 +1,20 @@
 import Link from "next/link";
 import { site, footerPolicies } from "@/lib/site";
 import { Logo } from "@/components/Logo";
+import { DoomDivider } from "@/components/doom/DoomDivider";
 
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="mt-10 border-t border-line bg-mist">
+    <footer className="site-footer mt-10 border-t border-line bg-mist">
+      {/* DOOM theme extras (hidden unless SiteChrome adds .doom-chrome) */}
+      <span className="chrome-smoke" aria-hidden />
+      <div className="footer-doom-divider">
+        <DoomDivider className="mx-auto max-w-6xl px-5" />
+      </div>
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
-          <Logo />
+          <Logo className="site-logo" />
         </div>
 
         <div>

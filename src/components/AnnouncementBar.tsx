@@ -35,11 +35,12 @@ export function AnnouncementBar() {
   return (
     <div
       key={mounted ? "client" : "server"}
-      className={`overflow-hidden text-white ${
+      className={`announce-bar relative overflow-hidden text-white ${
         doomPercent > 0 ? "doom-announce" : "bg-navy"
       }`}
       suppressHydrationWarning
     >
+      <span className="chrome-smoke" aria-hidden />
       <div className="flex w-max animate-marquee whitespace-nowrap py-2 text-xs font-medium tracking-wide sm:text-sm">
         <div className="flex">{strip}</div>
         <div className="flex" aria-hidden>
